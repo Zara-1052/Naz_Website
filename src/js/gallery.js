@@ -1,84 +1,17 @@
-// src/js/gallery.js — manifest-driven height-balanced column gallery with lightbox.
-// Reads the built manifest (dist/content/*.json, which carries build-injected w/h),
-// buckets items into height-balanced columns, and re-buckets only when the
-// column count changes at the 768px breakpoint.
+// src/js/gallery.js — make each static gallery a separate keyboard and touch viewer.
 (() => {
-  const IMAGE_CDN_WIDTHS = [400, 800, 1200];
-  const DESKTOP = window.matchMedia('(min-width: 769px)');
-
-  const mount = document.getElementById('gallery');
-  if (!mount) return;
-
   let items = [];
   let lightbox = null;
   let currentIndex = 0;
   let lastFocused = null;
 
-  function cdnSrcset(src) {
-    return IMAGE_CDN_WIDTHS
-      .map((w) => `/.netlify/images?url=${encodeURIComponent(src)}&w=${w}&fm=webp ${w}w`)
-      .join(', ');
-  }
-
-  function bucketColumns(list, numCols) {
-    const heights = new Array(numCols).fill(0);
-    const cols = Array.from({ length: numCols }, () => []);
-    list.forEach((item, index) => {
-      const shortest = heights.indexOf(Math.min(...heights));
-      cols[shortest].push({ item, index });
-      heights[shortest] += item.h / item.w;
-    });
-    return cols;
-  }
-
-  function render() {
-    const numCols = DESKTOP.matches ? 3 : 2;
-    mount.replaceChildren();
-    for (const col of bucketColumns(items, numCols)) {
-      const colEl = document.createElement('div');
-      colEl.className = 'gallery-col';
-      for (const { item, index } of col) {
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'gallery-tile';
-        tile.setAttribute('aria-label', `View larger: ${item.alt}`);
-        tile.addEventListener('click', () => openLightbox(index, tile));
-
-        const img = document.createElement('img');
-        img.src = item.src;
-        img.srcset = cdnSrcset(item.src);
-        img.sizes = '(min-width: 769px) 33vw, 50vw';
-        img.alt = item.alt;
-        img.loading = 'lazy';
-        img.width = item.w;
-        img.height = item.h;
-        // Off Netlify (local preview) the Image CDN endpoint 404s; fall back to the stored file.
-        img.addEventListener('error', () => {
-          img.removeAttribute('srcset');
-          img.removeAttribute('sizes');
-          img.src = item.src;
-        }, { once: true });
-
-        tile.appendChild(img);
-        colEl.appendChild(tile);
-      }
-      mount.appendChild(colEl);
-    }
-  }
-
-  function showStatus(text) {
-    mount.replaceChildren();
-    const p = document.createElement('p');
-    p.className = 'gallery-status';
-    p.textContent = text;
-    mount.appendChild(p);
-  }
-
   function buildLightbox() {
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('dialog');
     overlay.className = 'lightbox';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
+    overlay.addEventListener('close', () => {
+      document.removeEventListener('keydown', onKeydown);
+      lastFocused?.focus({ preventScroll: true });
+    });
     overlay.setAttribute('aria-label', 'Image viewer');
 
     const figure = document.createElement('figure');
@@ -126,9 +59,9 @@
 
   function showCurrent() {
     const item = items[currentIndex];
-    lightbox.img.src = item.src;
-    lightbox.img.alt = item.alt;
-    lightbox.caption.textContent = item.caption || '';
+    lightbox.img.src = item.href;
+    lightbox.img.alt = item.querySelector('img').alt;
+    lightbox.caption.textContent = item.dataset.caption || '';
   }
 
   function step(direction) {
@@ -147,40 +80,24 @@
     lastFocused = trigger;
     currentIndex = index;
     showCurrent();
-    lightbox.overlay.classList.add('open');
+    lightbox.overlay.showModal();
     document.addEventListener('keydown', onKeydown);
     lightbox.close.focus();
   }
 
   function closeLightbox() {
-    lightbox.overlay.classList.remove('open');
-    document.removeEventListener('keydown', onKeydown);
-    if (lastFocused) lastFocused.focus();
+    lightbox.overlay.close();
   }
 
-  async function init() {
-    const manifestUrl = mount.dataset.manifest;
-    try {
-      const response = await fetch(manifestUrl);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      items = data.items;
-    } catch {
-      showStatus('The gallery could not be loaded right now.');
-      return;
-    }
-    if (!items || items.length === 0) {
-      showStatus('No artwork yet — check back soon!');
-      return;
-    }
-    render();
-
-    let resizeTimer = null;
-    DESKTOP.addEventListener('change', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(render, 150);
+  for (const gallery of document.querySelectorAll('.gallery')) {
+    const tiles = [...gallery.querySelectorAll('.gallery-tile')];
+    tiles.forEach((tile, index) => {
+      tile.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        items = tiles;
+        openLightbox(index, tile);
+      });
     });
   }
-
-  init();
 })();

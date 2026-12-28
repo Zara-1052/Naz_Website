@@ -38,6 +38,14 @@
       article.appendChild(p);
     }
 
+    if (item.link && /^https:\/\//i.test(item.link)) {
+      const link = document.createElement('a');
+      link.href = item.link;
+      link.className = 'post-link';
+      link.textContent = item.linkText || 'Read more';
+      article.appendChild(link);
+    }
+
     if (item.image) {
       const img = document.createElement('img');
       img.className = 'post-image';

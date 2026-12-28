@@ -25,10 +25,10 @@
   --cream-050: #fbf4e2;
 
   /* Semantic colors */
-  --bg-page: var(--cream-100);
+  --bg-page: #fff9eb;
   --bg-header: var(--snazzy-white);
   --bg-footer: var(--snazzy-lilac);
-  --bg-hero: var(--snazzy-grey);
+  --bg-hero: var(--bg-page);
   --bg-newsprint: #fafafa;
   --surface-card: var(--snazzy-white);
   --surface-panel: var(--cream-050);

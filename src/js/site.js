@@ -3,18 +3,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const burger = document.querySelector('.hamburger-menu');
   const menu = document.querySelector('nav ul');
   if (burger && menu) {
-    burger.setAttribute('role', 'button');
-    burger.setAttribute('tabindex', '0');
-    burger.setAttribute('aria-expanded', 'false');
     const toggle = () => {
       const open = menu.classList.toggle('show');
       burger.setAttribute('aria-expanded', String(open));
     };
     burger.addEventListener('click', toggle);
-    burger.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.classList.contains('show')) {
         toggle();
+        burger.focus();
       }
     });
   }

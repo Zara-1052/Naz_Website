@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Naz Alibhai — teacher, artist, cake designer, author, and illustrator. Browse her Procreate art portfolio.">
+  <meta name="description" content="Naz Alibhai — teacher, artist, cake designer, author, and illustrator. Original illustrations for children.">
   <meta name="keywords" content="Naz Alibhai,Naz,Alibhai,Snazzy,All Things Snazzy,Snazzy Nazzy Art,Naz Cakes,Naz Art,Naz Books,Naz Author">
   <meta name="author" content="Naz Alibhai">
   <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
@@ -20,19 +20,24 @@
   <main>
     <section class="hero">
       <div class="hero-bio">
-        <h2 class="hero-name">Naz Alibhai</h2>
-        <p class="hero-tagline">Born in Toronto, Canada, Naz now lives in sunny California with her family, where she loves to write children’s books, create illustrations and art, make cake masterpieces, teach, travel, hike, and spend time with family and friends.</p>
+        <h2 class="hero-name">
+          <img class="monogram" src="/photos/mark.png" alt="" width="477" height="464">
+          <img class="lettering" src="/photos/name.png" alt="Naz Alibhai" width="711" height="147">
+        </h2>
+        <p class="hero-tagline">I write and illustrate children’s books and teach elementary school in sunny California.</p>
       </div>
-      <div class="hero-portrait">
-        <img src="photos/naz_profile_pic.jpg" alt="Naz Alibhai" class="owner-photo owner-photo--hero">
-      </div>
+      <picture class="hero-portrait">
+        <source srcset="/photos/portrait.webp" type="image/webp">
+        <img src="/photos/portrait.jpg" width="2706" height="2605" alt="Naz Alibhai" class="owner-photo owner-photo--hero">
+      </picture>
     </section>
-    <section class="gallery-section">
-      <h2 class="cake-title">Procreate Art</h2>
-      <p class="art-paragraph">Some of my art from tutorials such as:</p>
-      <p class="art-paragraph">Genevieve's Design Studio, Art with Flo, Siakula, Lisa Bardot, Joel Create, and James Julier Art</p>
-      <div id="gallery" class="gallery" data-manifest="/content/art.json"></div>
-      <noscript><p class="gallery-noscript">Enable JavaScript to view the gallery — or visit the About and Contact pages, which work without it.</p></noscript>
+    <section class="gallery-section" aria-label="Original illustrations">
+      <!-- gallery:portfolio -->
+      <details class="studies">
+        <summary>My Procreate studies</summary>
+        <p class="art-paragraph">I made these pieces following tutorials by Genevieve’s Design Studio, Art with Flo, Siakula, Lisa Bardot, Joel Create and James Julier Art.</p>
+        <!-- gallery:art -->
+      </details>
     </section>
   </main>
   <!-- build:include footer.html -->

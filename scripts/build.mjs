@@ -5,12 +5,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { galleryMarkup, prepareImages } from './gallery.mjs';
 import { imageSize } from 'image-size';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES_DIR = path.join(ROOT, 'src', 'pages');
 const PARTIALS_DIR = path.join(ROOT, 'src', 'partials');
-const DIST = path.join(ROOT, 'dist');
+const DIST = path.join(ROOT, 'dist', 'public');
 
 // Static assets copied into dist/ (repo-relative from → dist-relative to).
 // Directories copy recursively; .DS_Store is always skipped.
@@ -21,11 +22,10 @@ const STATIC_COPIES = [
   { from: 'fonts/Poppins-Regular.ttf', to: 'fonts/Poppins-Regular.ttf' },
   { from: 'src/css', to: 'css' },
   { from: 'src/js', to: 'js' },
-  { from: 'admin', to: 'admin' },
 ];
 
 // Gallery manifests: copied with per-item image dimensions (w/h) injected.
-const DIMENSION_MANIFESTS = ['content/art.json', 'content/cakes.json'];
+const DIMENSION_MANIFESTS = ['content/portfolio.json', 'content/art.json', 'content/cakes.json'];
 
 // Manifests validated for JSON syntax and copied verbatim.
 const VERBATIM_MANIFESTS = ['content/posts.json'];
@@ -106,11 +106,14 @@ function buildManifest(relPath, { withDimensions }) {
     throw new BuildError(`${relPath}: expected top-level {"items": [...]}`);
   }
   if (!withDimensions) {
+    for (const item of data.items) {
+      if (item.image) assertRepoPathCase(item.image.slice(1));
+    }
     return { data, count: data.items.length };
   }
   const items = data.items.map((item, index) => {
-    if (typeof item.src !== 'string' || !item.src.startsWith('/')) {
-      throw new BuildError(`${relPath} item ${index}: "src" must be a root-relative path starting with "/"`);
+    if (typeof item.src !== 'string' || !/^\/photos\/[a-zA-Z0-9_/-]+\.(jpg|jpeg|png|webp)$/i.test(item.src)) {
+      throw new BuildError(`${relPath} item ${index}: "src" must name a JPG, PNG or WebP file under /photos/`);
     }
     if (typeof item.alt !== 'string' || item.alt.trim() === '') {
       throw new BuildError(`${relPath} item ${index} (${item.src}): "alt" is required`);
@@ -133,7 +136,7 @@ function copyFiltered(from, to) {
   });
 }
 
-function main() {
+async function main() {
   // Pass 1 — validate and assemble everything in memory.
   const partials = loadPartials();
   if (partials.size === 0) {
@@ -158,6 +161,16 @@ function main() {
     ...VERBATIM_MANIFESTS.map((relPath) => ({ relPath, ...buildManifest(relPath, { withDimensions: false }) })),
   ];
 
+  const galleries = new Map(builtManifests.filter(m => DIMENSION_MANIFESTS.includes(m.relPath))
+    .map(m => [path.basename(m.relPath, '.json'), m.data.items]));
+  for (const page of builtPages) {
+    page.html = page.html.replace(/<!-- gallery:(\w+) -->/g, (_, name) => {
+      if (!galleries.has(name)) throw new BuildError('Unknown gallery: ' + name);
+      return galleryMarkup(name, galleries.get(name));
+    });
+    page.html = page.html.replace('</head>', '  <link rel="icon" href="/photos/mark.png">\n</head>');
+  }
+
   // Pass 2 — wipe dist/ contents and write everything.
   emptyDist();
 
@@ -180,11 +193,12 @@ function main() {
     log(`manifest validated: ${relPath} (${count} items)`);
   }
 
+  await prepareImages(DIST, [...galleries.values()].flat());
   log(`build complete → ${path.relative(ROOT, DIST)}/`);
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   if (error instanceof BuildError) {
     fail(error.message);

@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "src": "/photos/originals/fox.jpg", "alt": "A fox sits cross-legged on a purple rug in the forest, one eye on a singing red bird.", "caption": "Forest Fox" },
+    { "src": "/photos/originals/turtle.jpg", "alt": "A sea turtle studies a map beside two signs pointing in opposite directions to the reef.", "caption": "Lost Turtle" },
+    { "src": "/photos/originals/elephants.jpg", "alt": "A little elephant in a party hat balances on one foot as three mice fly off a tilting birthday cake.", "caption": "Elephant’s Birthday" },
+    { "src": "/photos/originals/squirrel.jpg", "alt": "A squirrel in pink boxing gloves punches a bag on a tree branch as a bluebird watches.", "caption": "Squirrel Boxing" },
+    { "src": "/photos/originals/leaves.jpg", "alt": "A girl in red boots and a rabbit leap into a pile of autumn leaves.", "caption": "Jumping in Leaves" }
+  ]
+}
