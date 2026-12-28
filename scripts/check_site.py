@@ -33,6 +33,8 @@ def check_home(page, width):
     expect(tiles.first).to_be_focused()
     page.locator("summary").click()
     expect(page.locator(".art a")).to_have_count(18)
+    expect(page.locator(".studies p")).to_be_visible()
+    expect(page.locator(".studies p")).to_contain_text("Genevieve")
 
 
 def check_page(page, base, name, width, folder):
@@ -40,7 +42,7 @@ def check_page(page, base, name, width, folder):
     page.goto(f"{base}/{name}.html")
     assert page.evaluate("innerWidth") == width
     expect(page.locator("nav a")).to_have_text(
-        ["HOME", "ABOUT", "CAKES", "FAVORITE THINGS", "WHAT’S NEW", "CONTACT"])
+        ["Home", "About", "Cakes", "Favorite Things", "What’s New", "Contact"])
     if name == "announcements":
         expect(page.locator(".post")).to_have_count(2)
         expect(page.locator(".post-title").first).to_have_text("Zain’s Spicy Situation")

@@ -2,7 +2,7 @@
    Tiles are borderless by design; the brand's 3px-frame device is reserved for portraits. */
 
 .gallery-section {
-  padding: var(--space-4) var(--space-3) var(--space-6);
+  padding: 0 3% var(--space-6);
 }
 
 .gallery {
@@ -76,7 +76,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background-color: rgba(26, 0, 26, 0.94);
+  background-color: rgba(34, 19, 39, 0.96);
   align-items: center;
   justify-content: center;
 }

@@ -17,7 +17,7 @@
  <section class="container cream">
   <div class="columns">
     <div class="picture-column">
-      <img src="photos/contact_pic.jpg" alt="Contact photo" class="contact-picture">
+      <img src="photos/contact_pic.jpg" alt="Naz on a hike" class="contact-picture">
     </div>
     <div class="hello-column">
       <h2 class="purple-cursive">Hello There!</h2>
@@ -26,14 +26,14 @@
     <div class="form-column">
       <div class="contact-form">
         <form id="contactForm" action="https://formspree.io/f/xeoopoaw" method="POST">
-            <input type="text" name="first_name" placeholder="First Name" required>
-            <input type="text" name="last_name" placeholder="Last Name" required>
-            <input type="email" name="email" placeholder="Email" required>
-            <textarea name="comment" placeholder="Comment" rows="4" required></textarea>
-            <button type="submit" name="submit">Submit</button>
+            <label>First Name<input type="text" name="first_name" required></label>
+            <label>Last Name<input type="text" name="last_name" required></label>
+            <label>Email<input type="email" name="email" required></label>
+            <label>Comment<textarea name="comment" rows="4" required></textarea></label>
+            <button type="submit" name="submit">Send message</button>
         </form>
         <p class="privacy-statement">Your personal information will never be shared.</p>
-        <p id="formStatus"></p>
+        <p id="formStatus" role="status"></p>
     </div>    
     </div>
   </div>
@@ -73,7 +73,6 @@
     const formStatus = document.getElementById('formStatus');
     
     // Add submission tracking
-    const submissionCount = parseInt(localStorage.getItem('formSubmissionCount') || '0');
     const lastSubmitTime = localStorage.getItem('lastSubmitTime');
     if (lastSubmitTime && (Date.now() - parseInt(lastSubmitTime)) > 86400000) {
         localStorage.setItem('formSubmissionCount', '0');
@@ -94,7 +93,7 @@
         let errors = {};
 
         // Check submission limits
-        if (submissionCount >= 5) {
+        if (Number(localStorage.getItem('formSubmissionCount')) >= 5) {
             showError("Maximum daily submission limit reached. Please try again tomorrow.");
             return;
         }

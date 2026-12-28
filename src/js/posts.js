@@ -16,10 +16,12 @@
     const article = document.createElement('article');
     article.className = 'post';
 
+    const copy = document.createElement('div');
+    article.appendChild(copy);
     const title = document.createElement('h3');
     title.className = 'post-title';
     title.textContent = item.title;
-    article.appendChild(title);
+    copy.appendChild(title);
 
     const time = document.createElement('time');
     time.className = 'post-date';
@@ -28,14 +30,14 @@
       year: 'numeric',
       month: 'long',
     });
-    article.appendChild(time);
+    copy.appendChild(time);
 
     for (const para of String(item.body || '').split(/\n{2,}/)) {
       if (!para.trim()) continue;
       const p = document.createElement('p');
       p.className = 'post-paragraph';
       p.textContent = para.trim();
-      article.appendChild(p);
+      copy.appendChild(p);
     }
 
     if (item.link && /^https:\/\//i.test(item.link)) {
@@ -43,7 +45,7 @@
       link.href = item.link;
       link.className = 'post-link';
       link.textContent = item.linkText || 'Read more';
-      article.appendChild(link);
+      copy.appendChild(link);
     }
 
     if (item.image) {
