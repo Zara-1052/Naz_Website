@@ -74,7 +74,7 @@ function updateHome(form, feed) {
   if (order.length !== expected.size || !order.every(key => expected.delete(key))) {
     throw new InputError('The pictures changed. Reload to see the current portfolio.');
   }
-  return {items: feed.items, intro, order};
+  return {items: feed.items, originalPosts: feed.originalPosts, intro, order};
 }
 
 async function publish(request, library) {
@@ -87,9 +87,13 @@ async function publish(request, library) {
     return saved ? json(saved) : conflict();
   }
   const id = form.get('id');
-  const previous = feed.items.find(item => item.id === id);
+  const original = feed.originalPosts.find(item => item.id === id);
+  if (original && (form.get('action') === 'withdraw' || form.get('section') !== 'posts')) {
+    throw new InputError('The two original announcements stay on What’s New.');
+  }
+  const previous = original || feed.items.find(item => item.id === id);
   if (id && !previous) return conflict();
-  let items;
+  let {items, originalPosts} = feed;
   let picture;
   if (form.get('action') === 'withdraw') {
     if (!previous) return conflict();
@@ -101,12 +105,16 @@ async function publish(request, library) {
       picture = await upload(file);
       entry.photo = picture.photo;
     }
-    items = previous ? feed.items.map(item => item === previous ? entry : item) : [entry, ...feed.items];
+    if (original) {
+      originalPosts = originalPosts.map(item => item === previous ? entry : item);
+    } else {
+      items = previous ? items.map(item => item === previous ? entry : item) : [entry, ...items];
+    }
   }
   const available = new Set([...library.originals, ...items.filter(i => i.section === 'portfolio').map(i => i.id)]);
   const order = feed.order.filter(key => available.delete(key));
   order.push(...available);
-  const saved = library.commit(feed.revision, {items, order, intro: feed.intro}, picture);
+  const saved = library.commit(feed.revision, {items, order, intro: feed.intro, originalPosts}, picture);
   return saved ? json(saved) : conflict();
 }
 
@@ -116,7 +124,7 @@ export async function serveStudio(request, library, authorized) {
     if (request.method === 'GET') {
       const feed = library.read();
       const key = url.searchParams.get('picture');
-      return key ? readPicture(key, library, feed.items) : json(feed);
+      return key ? readPicture(key, library, [...feed.items, ...feed.originalPosts]) : json(feed);
     }
     if (request.method !== 'POST') return json({error: 'Method not allowed.'}, 405);
     if (!authorized || request.headers.get('origin') !== url.origin) return json({error: 'Sign in to publish.'}, 403);

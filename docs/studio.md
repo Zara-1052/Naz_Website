@@ -10,6 +10,8 @@ To change the editor password from your Mac, run `ssh -t oracle 'sudo htpasswd -
 
 ## Data flow
 
+The two original announcements have stable IDs in content/posts.json. When a saved revision predates this feature, the service supplies the originals from that file on read. Subsequent writes preserve them in the revision as originalPosts. They are editable, but cannot be withdrawn or moved to a gallery. The public page lists news from items in insertion order (newest first), followed by originalPosts. Edits replace a single entry in place. If the service is unreachable, the page shows the original static announcements with a warning. This fallback may predate corrections.
+
 The static build contains the original pages and pictures. A public GET to /api/site returns the introduction, order and studio entries. The browser applies the saved text and order. The HTML and metadata seen by clients that skip JavaScript retain the build-time copy. New illustrations append to the end until moved. The private home editor shares its controls with the public practice page. Practice only changes browser state. The separate writing page offers a single saved draft on the current device and can change or withdraw studio entries. The static originals can be rearranged, not withdrawn through the editor.
 
 Nginx authenticates /admin/ and forwards /admin/publish to a systemd-managed Unix socket. Node verifies the origin and authenticated name. SQLite stores each accepted revision and its uploaded picture together. Stale updates return 409. The last editor revision is authoritative after the first save. Withdrawal removes the public reference, while historical versions and bytes remain in SQLite. Uploads are web copies capped at 4 MB, with a 4096-pixel longest edge limit. Keep originals separately.
@@ -17,6 +19,8 @@ Nginx authenticates /admin/ and forwards /admin/publish to a systemd-managed Uni
 The durable file is `/var/lib/naz-website/library.sqlite`, outside releases. A machine failure could lose all live edits. Arrange a consistent off-host SQLite backup before relying on the site as an archive. No off-host transfer or scheduled backup was configured.
 
 ## Operations and evidence
+
+- Run `python3 scripts/check_layout.py scripts/verify/live-layout --live` to check the public site through Cloudflare. It loads the seven pages and the practice editor at 19 widths, including both sides of the gallery and navigation breakpoints. Without `--live`, it uses the local simulator and checks both private editor screens too.
 
 - Run `ssh oracle 'sudo -n systemctl status naz-website --no-pager'` to inspect service health. The Node service has no public TCP listener.
 - Build from a clean, committed revision with `npm run build`. The [staging script](../deploy/stage.sh) transfers only dist/public, the bundled server and configuration, then checks SHA-256 hashes. [install.sh](../deploy/install.sh) is for first installation only. For later releases, stage separately, check the configuration diff, update the current symlink atomically and restart the service. Test Nginx before any configuration reload.

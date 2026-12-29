@@ -35,10 +35,12 @@ def check_home(page, width):
     expect(page.locator(".hero-tagline")).to_have_text("Naz teaches elementary school children in sunny California. She loves to write and illustrate children’s picture books.")
     photo = page.locator(".owner-photo").bounding_box()
     if width <= 768:
-        assert abs(photo["x"] + photo["width"] / 2 - width / 2) < 1 and photo["width"] >= 164
+        assert abs(photo["x"] + photo["width"] / 2 - width / 2) < 1
+        expected = min(232, max(180, width * .54))
+        assert abs(photo["width"] - expected) < 1
         assert photo["y"] < page.locator(".hero-name").bounding_box()["y"]
-    else:
-        assert photo["width"] > 220
+    elif width >= 786:
+        assert photo["width"] == 270
 
 
 def check_page(page, base, name, width, folder):
@@ -46,7 +48,7 @@ def check_page(page, base, name, width, folder):
     page.goto(f"{base}/{name}.html")
     assert page.evaluate("innerWidth") == width
     local_assets = page.locator('link[rel="stylesheet"]:not([href^="https:"]), script[src]').evaluate_all(
-        "nodes => nodes.map(node => node.href || node.src)")
+        "nodes => nodes.map(node => node.href || node.src).filter(url => new URL(url).origin === location.origin)")
     assert local_assets and all("?v=" in url for url in local_assets), local_assets
     expect(page.locator("nav a")).to_have_text(
         ["HOME", "ABOUT", "CAKES", "FAVORITE THINGS", "WHAT’S NEW", "CONTACT"])

@@ -22,6 +22,7 @@
 #pictures img { width: 0; min-width: 0; height: auto; align-self: flex-start; }
 #message { font-weight: bold; }
 @media (max-width: 540px) {
+  .brand { font-size: clamp(1.1rem, 5.75vw, 1.55rem); }
   .studio { margin-top: 1rem; }
   .studio section > button { width: 100%; }
   .studio li { font-size: .88rem; }

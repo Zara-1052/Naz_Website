@@ -84,13 +84,13 @@ def exercise(page, folder):
     page.fill("[name=body]", "A future post")
     page.locator("#save").click()
     expect(page.locator("#progress")).to_contain_text("Draft saved")
-    page.locator(".entry button").last.click()
+    page.locator(".entry").filter(has_text="Updated picture").get_by_role("button").click()
     page.fill("[name=title]", "Another edit")
     publish(page)
     page.reload()
     expect(page.locator("[name=title]")).to_have_value("Keep this draft")
     print("Publishing an unrelated edit preserves the draft.", flush=True)
-    page.locator(".entry button").last.click()
+    page.locator(".entry").filter(has_text="Another edit").get_by_role("button").click()
     page.fill("[name=title]", "Draft edit")
     page.once("dialog", lambda dialog: dialog.accept())
     page.locator("#save").click()
@@ -104,13 +104,45 @@ def exercise(page, folder):
     assert len(items) == 3 and items[-1]["title"] == "Draft edit"
     print("An older draft still edits the same entry after another publication.", flush=True)
     picture_key = items[-1]["photo"]["key"]
-    page.locator(".entry button").last.click()
+    page.locator(".entry").filter(has_text="Draft edit").get_by_role("button").click()
     page.once("dialog", lambda dialog: dialog.accept())
     page.locator("#withdraw").click()
     expect(page.locator("#progress")).to_contain_text("Taken off")
     assert len(page.request.get(api).json()["items"]) == 2
     assert page.request.get(api + "?picture=" + picture_key).status == 404
     print("Withdrawn picture is no longer publicly reachable.", flush=True)
+
+    original = page.request.get(api).json()["originalPosts"]
+    assert len(original) == 2
+    for post in original:
+        page.locator(".entry").filter(has_text=post["title"]).get_by_role("button").click()
+        expect(page.locator("[name=body]")).to_have_value(post["body"])
+        expect(page.locator("#picture")).to_have_attribute("src", post["photo"]["src"])
+        expect(page.locator("#withdraw")).to_be_hidden()
+        expect(page.locator("[value=cakes]")).to_be_disabled()
+        page.fill("[name=body]", post["body"] + " Local correction.")
+        publish(page)
+
+    # Two announcements added on the same date must stay in publication order.
+    for title in ["New agent (test)", "New book (test)"]:
+        page.check("[value=posts]")
+        page.fill("[name=title]", title)
+        page.fill("[name=body]", "Local example only.")
+        publish(page)
+    page.goto(base + "/announcements.html")
+    posts = page.locator(".post")
+    expect(posts).to_have_count(6)
+    expect(page.locator(".post-title")).to_have_text([
+        "New book (test)", "New agent (test)", "Test", "A note from the classroom",
+        original[0]["title"], original[1]["title"]])
+    for index, post in enumerate(original, start=4):
+        row = posts.nth(index)
+        expect(row).to_contain_text("Local correction.")
+        expect(row.locator("time")).to_have_attribute("datetime", post["date"])
+        expect(row.locator("img")).to_have_attribute("src", post["photo"]["src"])
+        if post.get("link"):
+            expect(row.locator("a")).to_have_attribute("href", post["link"])
+    print("Two same-day announcements appear first, followed by older news. Both originals edited in place.")
 
 
 def main():

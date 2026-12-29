@@ -32,7 +32,11 @@ function updatePreview() {
   find('#description').hidden = !hasPicture;
   fields.description.required = hasPicture;
   find('#remove').hidden = !hasPicture || !news;
-  find('#withdraw').hidden = !current;
+  const original = current && feed.originalPosts?.some(item => item.id === current.id);
+  find('#withdraw').hidden = !current || original;
+  for (const option of fields.section) {
+    option.disabled = Boolean(original && option.value !== 'posts');
+  }
   picture.hidden = !hasPicture;
   picture.alt = fields.description.value;
   find('#headline').textContent = fields.title.value;
@@ -134,11 +138,14 @@ function draft() {
   };
 }
 
+function publishedEntries() {
+  return [...feed.items, ...(feed.originalPosts || [])];
+}
+
 function showEntries() {
   const list = find('#list');
   list.replaceChildren();
-  if (!feed.items.length) list.textContent = 'Your new pictures and news will appear here after you publish.';
-  for (const entry of feed.items) {
+  for (const entry of publishedEntries()) {
     const row = document.createElement('div');
     row.className = 'entry';
     row.textContent = destinations[entry.section] + ' · ' + entry.title;
@@ -306,7 +313,7 @@ async function openDraft() {
   restore(saved || {});
   if (saved) progress.textContent = 'Your saved draft is open.';
   if (saved?.id && saved.revision !== feed.revision) {
-    const latest = feed.items.find(item => item.id === saved.id);
+    const latest = publishedEntries().find(item => item.id === saved.id);
     current = latest ? {...latest, photo: saved.photo === null ? null : latest.photo} : null;
     progress.textContent = latest
       ? 'This draft edits “' + latest.title + '”. Check the current entry before replacing it.'

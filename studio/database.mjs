@@ -7,6 +7,9 @@ export function openLibrary(filename, publicDir) {
   const content = name => JSON.parse(readFileSync(path.join(publicDir, 'content', name + '.json'), 'utf8'));
   const originals = content('portfolio').items.map(item => item.src);
   const defaultIntro = content('home').intro;
+  const initialPosts = content('posts').items.map(({image, ...item}) => ({
+    ...item, section: 'posts', photo: {src: image},
+  }));
   const db = new DatabaseSync(filename);
   db.exec(`
     CREATE TABLE IF NOT EXISTS versions (
@@ -22,7 +25,8 @@ export function openLibrary(filename, publicDir) {
   function read() {
     const row = latest.get();
     const feed = row ? JSON.parse(row.feed) : {items: [], intro: defaultIntro, order: originals};
-    return {...feed, revision: String(row?.revision || '')};
+    // Existing databases need no migration. The first save includes the originals.
+    return {originalPosts: initialPosts, ...feed, revision: String(row?.revision || '')};
   }
 
   // Revision check, image and public list commit together, including across restarts.

@@ -1,6 +1,6 @@
 // src/js/publications.js
 export const endpoint = '/api/site';
-export const pictureURL = photo => endpoint + '?picture=' + encodeURIComponent(photo.key);
+export const pictureURL = photo => photo.src || endpoint + '?picture=' + encodeURIComponent(photo.key);
 
 export async function publications() {
   const response = await fetch(endpoint, {cache: 'no-store'});
