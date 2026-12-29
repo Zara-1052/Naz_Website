@@ -1,0 +1,46 @@
+// studio/database.mjs
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+export function openLibrary(filename, publicDir) {
+  const content = name => JSON.parse(readFileSync(path.join(publicDir, 'content', name + '.json'), 'utf8'));
+  const originals = content('portfolio').items.map(item => item.src);
+  const defaultIntro = content('home').intro;
+  const db = new DatabaseSync(filename);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS versions (
+      revision INTEGER PRIMARY KEY, published TEXT DEFAULT CURRENT_TIMESTAMP, feed TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS pictures (id TEXT PRIMARY KEY, bytes BLOB NOT NULL);
+  `);
+  const latest = db.prepare('SELECT revision, feed FROM versions ORDER BY revision DESC LIMIT 1');
+  const write = db.prepare('INSERT INTO versions (feed) VALUES (?)');
+  const savePicture = db.prepare('INSERT INTO pictures (id, bytes) VALUES (?, ?)');
+  const readPicture = db.prepare('SELECT bytes FROM pictures WHERE id = ?');
+
+  function read() {
+    const row = latest.get();
+    const feed = row ? JSON.parse(row.feed) : {items: [], intro: defaultIntro, order: originals};
+    return {...feed, revision: String(row?.revision || '')};
+  }
+
+  // Revision check, image and public list commit together, including across restarts.
+  function commit(previous, next, photo) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      if (String(latest.get()?.revision || '') !== previous) {
+        db.exec('ROLLBACK');
+        return null;
+      }
+      if (photo) savePicture.run(photo.key, photo.bytes);
+      const result = write.run(JSON.stringify(next));
+      db.exec('COMMIT');
+      return {...next, revision: String(result.lastInsertRowid)};
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  return {read, commit, originals, picture: key => readPicture.get(key)?.bytes};
+}

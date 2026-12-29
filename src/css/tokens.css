@@ -26,15 +26,15 @@
 
   /* Semantic colors */
   --bg-page: #fff9eb;
-  --bg-header: var(--bg-page);
+  --bg-header: var(--snazzy-white);
   --bg-footer: var(--snazzy-lilac);
   --bg-hero: var(--bg-page);
   --bg-newsprint: #fafafa;
   --surface-card: var(--snazzy-white);
   --surface-panel: var(--cream-050);
   --text-heading: var(--snazzy-purple);
-  --text-body: #492e4e;
-  --text-nav: #55245a;
+  --text-body: var(--snazzy-purple);
+  --text-nav: var(--snazzy-black);
   --text-muted: #6b6b6b;
   --text-on-purple: var(--snazzy-white);
   --link: var(--snazzy-purple);
@@ -50,10 +50,10 @@
   --font-marker: 'HelloSixBoys', sans-serif;
   --font-editorial: 'Times New Roman', Times, serif;
 
-  --fs-wordmark: 28px;
+  --fs-wordmark: 36px;
   --fs-display: 48px;
   --fs-title: 40px;
-  --fs-section: clamp(1.8rem, 3vw, 2.4rem);
+  --fs-section: 36px;
   --fs-subhead: 24px;
   --fs-body: 24px;
   --fs-body-sm: 20px;
@@ -83,18 +83,18 @@
   --pad-container: 2rem;
   --pad-footer: 2rem 0;
   --gap-nav: 1rem;
-  --gap-grid: clamp(10px, 1.3vw, 20px);
+  --gap-grid: 15px;
 
   --content-max: 1200px;
 
   /* Borders, shadows, radii, motion */
   --border-width: 3px;
-  --border-photo: 2px solid var(--text-body);
+  --border-photo: 3px solid var(--snazzy-black);
   --border-button: 2px solid var(--snazzy-purple);
   --border-rule: 1px solid var(--snazzy-black);
   --divider-purple: 6px;
 
-  --shadow-hard: 3px 3px 0 var(--text-body);
+  --shadow-hard: 2px 2px 0 0 var(--snazzy-black);
   --shadow-hard-lg: 4px 4px 0 0 var(--snazzy-black);
   --shadow-menu: 0 2px 5px rgba(0, 0, 0, 0.3);
 

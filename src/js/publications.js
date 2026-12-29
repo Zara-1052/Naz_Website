@@ -1,5 +1,5 @@
 // src/js/publications.js
-export const endpoint = '/.netlify/functions/studio';
+export const endpoint = '/api/site';
 export const pictureURL = photo => endpoint + '?picture=' + encodeURIComponent(photo.key);
 
 export async function publications() {

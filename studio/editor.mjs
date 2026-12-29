@@ -1,12 +1,10 @@
-// studio/editor.mjs
-import { login, logout, handleAuthCallback, requestPasswordRecovery, acceptInvite, updateUser } from '@netlify/identity';
 import { get, set, del } from 'idb-keyval';
-import { endpoint, pictureURL, publications } from '../src/js/publications.js';
+import { pictureURL, publications } from '../src/js/publications.js';
 
 const find = selector => document.querySelector(selector);
 const form = find('#editor');
 const fields = form.elements;
-const loginForm = find('#login');
+const endpoint = '/admin/publish';
 const status = find('#status');
 const progress = find('#progress');
 const picture = find('#picture');
@@ -88,7 +86,7 @@ async function prepare(file) {
 
 function setBusy(value) {
   pending = value;
-  for (const control of document.querySelectorAll('#workspace button, #editor input, #editor textarea, #logout')) {
+  for (const control of document.querySelectorAll('#workspace button, #editor input, #editor textarea')) {
     control.disabled = value;
   }
   if (!pending) updatePreview();
@@ -283,25 +281,10 @@ find('#publish').onclick = async () => {
 };
 
 async function openStudio() {
-  const response = await fetch(endpoint + '?editor=1');
-  if (response.status === 403) {
-    status.textContent = 'This account does not have permission to publish.';
-    find('#logout').hidden = false;
-    loginForm.hidden = true;
-    return;
-  }
-  if (response.status === 401) {
-    status.textContent = 'Sign in with your editor account.';
-    loginForm.hidden = false;
-    return;
-  }
-  if (!response.ok) throw new Error('Studio unavailable');
-  const editor = await response.json();
-  draftKey = 'studio-draft-' + editor.id;
+  draftKey = 'studio-draft-naz';
   feed = await publications();
-  loginForm.hidden = true;
-  find('#logout').hidden = false;
   status.textContent = 'Choose a page and add a picture or a note. You have one draft space on this device.';
+  restore();
   await openDraft();
   showEntries();
   find('#workspace').hidden = false;
@@ -333,52 +316,4 @@ async function openDraft() {
   }
 }
 
-async function start() {
-  const callback = await handleAuthCallback();
-  const invite = callback?.type === 'invite';
-  const reset = callback?.type === 'recovery';
-  find('#recover').hidden = invite || reset;
-  find('#recover').onclick = async () => {
-    if (!loginForm.elements.email.reportValidity()) return;
-    try {
-      await requestPasswordRecovery(loginForm.elements.email.value);
-      status.textContent = 'Check your email for a link to reset your password.';
-    } catch {
-      status.textContent = 'Could not request a reset. Please wait and try again.';
-    }
-  };
-  loginForm.onsubmit = async event => {
-    event.preventDefault();
-    const password = loginForm.elements.password.value;
-    try {
-      if (invite) await acceptInvite(callback.token, password);
-      else if (reset) await updateUser({password});
-      else await login(loginForm.elements.email.value, password);
-      loginForm.reset();
-      await openStudio();
-    } catch {
-      status.textContent = 'Could not sign in. Check your details and try again.';
-    }
-  };
-  if (invite || reset) {
-    find('#address').hidden = true;
-    loginForm.elements.email.disabled = true;
-    find('#passwordLabel').textContent = 'New password';
-    loginForm.elements.password.autocomplete = 'new-password';
-    find('#login button').textContent = 'Save password';
-    status.textContent = 'Choose a password for your studio.';
-    loginForm.hidden = false;
-  } else await openStudio();
-}
-
-find('#logout').onclick = async () => {
-  try {
-    if (!canLeaveEntry()) return;
-    await logout();
-    dirty = false;
-    location.reload();
-  } catch {
-    status.textContent = 'Could not sign out. Please try again.';
-  }
-};
-start().catch(() => { status.textContent = 'The studio is unavailable. Try again later.'; });
+openStudio().catch(() => { status.textContent = 'The studio is unavailable. Try again later.'; });

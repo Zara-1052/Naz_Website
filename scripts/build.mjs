@@ -23,11 +23,15 @@ const STATIC_COPIES = [
   { from: 'fonts/Poppins-Regular.ttf', to: 'fonts/Poppins-Regular.ttf' },
   { from: 'src/css', to: 'css' },
   { from: 'src/js', to: 'js' },
-  { from: 'studio/public', to: 'admin' },
+  { from: 'studio/public/index.html', to: 'admin/write.html' },
+  { from: 'studio/public/editor.css', to: 'admin/editor.css' },
+  { from: 'studio/home.html', to: 'admin/index.html' },
+  { from: 'studio/home.html', to: 'practice/index.html' },
+  { from: 'content/home.json', to: 'content/home.json' },
 ];
 
 // Gallery manifests: copied with per-item image dimensions (w/h) injected.
-const DIMENSION_MANIFESTS = ['content/portfolio.json', 'content/art.json', 'content/cakes.json'];
+const DIMENSION_MANIFESTS = ['content/portfolio.json', 'content/cakes.json'];
 
 // Manifests validated for JSON syntax and copied verbatim.
 const VERBATIM_MANIFESTS = ['content/posts.json'];
@@ -134,7 +138,8 @@ function buildManifest(relPath, { withDimensions }) {
 function copyFiltered(from, to) {
   fs.cpSync(from, to, {
     recursive: true,
-    filter: (source) => path.basename(source) !== '.DS_Store',
+    filter: source => path.basename(source) !== '.DS_Store' &&
+      source !== path.join(ROOT, 'photos', 'art'),
   });
 }
 
@@ -165,7 +170,10 @@ async function main() {
 
   const galleries = new Map(builtManifests.filter(m => DIMENSION_MANIFESTS.includes(m.relPath))
     .map(m => [path.basename(m.relPath, '.json'), m.data.items]));
+  const { intro } = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/home.json'), 'utf8'));
+  const introduction = intro.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   for (const page of builtPages) {
+    page.html = page.html.replaceAll('{{introduction}}', () => introduction);
     page.html = page.html.replace(/<!-- gallery:(\w+) -->/g, (_, name) => {
       if (!galleries.has(name)) throw new BuildError('Unknown gallery: ' + name);
       return galleryMarkup(name, galleries.get(name));
@@ -199,6 +207,10 @@ async function main() {
     entryPoints: ['studio/editor.mjs'],
     bundle: true, format: 'esm', platform: 'browser',
     outfile: path.join(DIST, 'admin/editor.js'),
+  });
+  await build({
+    entryPoints: ['studio/server.mjs'], platform: 'node', format: 'esm',
+    bundle: true, outfile: path.join(ROOT, 'dist/server.mjs'),
   });
   await prepareImages(DIST, [...galleries.values()].flat());
   log(`build complete → ${path.relative(ROOT, DIST)}/`);

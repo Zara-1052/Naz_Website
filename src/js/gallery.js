@@ -2,11 +2,12 @@
 import { publications, pictureURL, showWarning } from './publications.js';
 import { rowLengths } from './rows.js';
 
-function addPublications(gallery, additions, isArt) {
+function addPublications(gallery, additions, isArt, order) {
   const links = additions.map(entry => {
     const tile = document.createElement('a');
     tile.className = 'gallery-tile';
     tile.href = pictureURL(entry.photo);
+    tile.dataset.id = entry.id;
     tile.dataset.caption = entry.title;
     tile.style.flexGrow = 100 * entry.photo.width / entry.photo.height;
     const image = new Image(entry.photo.width, entry.photo.height);
@@ -17,6 +18,11 @@ function addPublications(gallery, additions, isArt) {
     return tile;
   });
   links.push(...gallery.querySelectorAll('a'));
+  if (isArt) {
+    const rank = new Map(order.map((key, index) => [key, index]));
+    const position = tile => rank.get(tile.dataset.id || tile.getAttribute('href')) ?? Infinity;
+    links.sort((a, b) => position(a) - position(b));
+  }
   gallery.replaceChildren(...links);
   for (const [columns, className] of [[3, 'wide-break'], [isArt ? 1 : 2, 'small-break']]) {
     let index = 0;
@@ -134,6 +140,12 @@ function addPublications(gallery, additions, isArt) {
   const section = gallery.classList.contains('portfolio') ? 'portfolio' : 'cakes';
   publications().then(feed => {
     const extras = feed.items.filter(entry => entry.section === section);
-    if (extras.length) addPublications(gallery, extras, section === 'portfolio');
+    const home = section === 'portfolio';
+    if (home) {
+      document.querySelector('.hero-tagline').textContent = feed.intro;
+      document.querySelector('meta[name="description"]').content = feed.intro;
+    }
+    const reordered = home && [...gallery.querySelectorAll('a')].some((a, i) => a.getAttribute('href') !== feed.order[i]);
+    if (extras.length || reordered) addPublications(gallery, extras, home, feed.order);
   }).catch(() => showWarning(gallery));
 })();

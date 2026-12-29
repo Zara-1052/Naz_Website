@@ -42,7 +42,7 @@ function readEntry(form, previous) {
   return entry;
 }
 
-async function upload(file, store) {
+async function upload(file) {
   if (file.size > 4_000_000) throw new InputError('Please choose a picture under 4 MB.');
   const bytes = await file.arrayBuffer();
   let info;
@@ -56,70 +56,74 @@ async function upload(file, store) {
     throw new InputError('Please use a JPEG, PNG or WebP under 32 megapixels.');
   }
   const key = crypto.randomUUID();
-  await store.set('pictures/' + key, bytes, {onlyIfNew: true});
-  return { key, width, height, mime: type === 'jpg' ? 'image/jpeg' : 'image/' + type };
+  return { key, bytes: new Uint8Array(bytes), photo: {key, width, height, mime: type === 'jpg' ? 'image/jpeg' : 'image/' + type} };
 }
 
-async function readFeed(store) {
-  const result = await store.getWithMetadata('feed', {type: 'json'});
-  return { items: result?.data || [], revision: result?.etag || '' };
-}
-
-async function readPicture(key, store, items) {
+function readPicture(key, library, items) {
   const picture = items.find(item => item.photo?.key === key)?.photo;
   if (!picture) return json({error: 'Picture not found.'}, 404);
-  const body = await store.get('pictures/' + key, {type: 'arrayBuffer'});
+  const body = library.picture(key);
   if (!body) return json({error: 'Picture unavailable.'}, 404);
   return new Response(body, {headers: {...headers, 'Content-Type': picture.mime}});
 }
 
-async function publish(request, store, feed) {
+function updateHome(form, feed) {
+  const intro = textField(form, 'introduction', 420, true);
+  const order = form.getAll('order');
+  const expected = new Set(feed.order);
+  if (order.length !== expected.size || !order.every(key => expected.delete(key))) {
+    throw new InputError('The pictures changed. Reload to see the current portfolio.');
+  }
+  return {items: feed.items, intro, order};
+}
+
+async function publish(request, library) {
   const form = await request.formData();
+  const feed = library.read();
   const conflict = () => json({error: 'This page changed. Reload to see the latest version before publishing.'}, 409);
   if (form.get('revision') !== feed.revision) return conflict();
+  if (form.get('action') === 'home') {
+    const saved = library.commit(feed.revision, updateHome(form, feed));
+    return saved ? json(saved) : conflict();
+  }
   const id = form.get('id');
   const previous = feed.items.find(item => item.id === id);
   if (id && !previous) return conflict();
   let items;
+  let picture;
   if (form.get('action') === 'withdraw') {
     if (!previous) return conflict();
     items = feed.items.filter(item => item.id !== id);
   } else {
     const entry = readEntry(form, previous);
     const file = form.get('image');
-    if (file?.size) entry.photo = await upload(file, store);
+    if (file?.size) {
+      picture = await upload(file);
+      entry.photo = picture.photo;
+    }
     items = previous ? feed.items.map(item => item === previous ? entry : item) : [entry, ...feed.items];
   }
-
-  // Only this conditional write makes an uploaded picture publicly addressable.
-  const condition = feed.revision ? {onlyIfMatch: feed.revision} : {onlyIfNew: true};
-  const result = await store.setJSON('feed', items, condition);
-  if (!result.modified) return conflict();
-  return json({items, revision: result.etag});
+  const available = new Set([...library.originals, ...items.filter(i => i.section === 'portfolio').map(i => i.id)]);
+  const order = feed.order.filter(key => available.delete(key));
+  order.push(...available);
+  const saved = library.commit(feed.revision, {items, order, intro: feed.intro}, picture);
+  return saved ? json(saved) : conflict();
 }
 
-export async function serveStudio(request, store, getUser) {
+export async function serveStudio(request, library, authorized) {
   const url = new URL(request.url);
   try {
     if (request.method === 'GET') {
-      if (url.searchParams.has('editor')) {
-        const user = await getUser();
-        if (!user) return json({error: 'Please sign in.'}, 401);
-        if (!user.roles?.includes('naz-editor')) return json({error: 'This account cannot publish.'}, 403);
-        return json({id: user.id});
-      }
-      const feed = await readFeed(store);
+      const feed = library.read();
       const key = url.searchParams.get('picture');
-      return key ? await readPicture(key, store, feed.items) : json(feed);
+      return key ? readPicture(key, library, feed.items) : json(feed);
     }
     if (request.method !== 'POST') return json({error: 'Method not allowed.'}, 405);
-    if (request.headers.get('origin') !== url.origin) return json({error: 'Wrong site.'}, 403);
-    const user = await getUser();
-    if (!user?.roles?.includes('naz-editor')) return json({error: 'Sign in as an editor to publish.'}, 403);
+    if (!authorized || request.headers.get('origin') !== url.origin) return json({error: 'Sign in to publish.'}, 403);
     if (!request.headers.get('content-type')?.startsWith('multipart/form-data')) {
       return json({error: 'Expected form data.'}, 400);
     }
-    return await publish(request, store, await readFeed(store));
+    return await publish(request, library);
   } catch (error) {
     if (error instanceof InputError) return json({error: error.message}, 400);
     console.error('Studio request failed', error.name);

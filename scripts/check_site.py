@@ -31,10 +31,14 @@ def check_home(page, width):
     expect(page.locator("figcaption")).to_have_text("Forest Fox")
     page.keyboard.press("Escape")
     expect(tiles.first).to_be_focused()
-    page.locator("summary").click()
-    expect(page.locator(".art a")).to_have_count(18)
-    expect(page.locator(".studies p")).to_be_visible()
-    expect(page.locator(".studies p")).to_contain_text("Genevieve")
+    expect(page.locator(".studies, .art, summary")).to_have_count(0)
+    expect(page.locator(".hero-tagline")).to_have_text("Naz teaches elementary school children in sunny California. She loves to write and illustrate children’s picture books.")
+    photo = page.locator(".owner-photo").bounding_box()
+    if width <= 768:
+        assert abs(photo["x"] + photo["width"] / 2 - width / 2) < 1 and photo["width"] >= 164
+        assert photo["y"] < page.locator(".hero-name").bounding_box()["y"]
+    else:
+        assert photo["width"] > 220
 
 
 def check_page(page, base, name, width, folder):
@@ -42,7 +46,7 @@ def check_page(page, base, name, width, folder):
     page.goto(f"{base}/{name}.html")
     assert page.evaluate("innerWidth") == width
     expect(page.locator("nav a")).to_have_text(
-        ["Home", "About", "Cakes", "Favorite Things", "What’s New", "Contact"])
+        ["HOME", "ABOUT", "CAKES", "FAVORITE THINGS", "WHAT’S NEW", "CONTACT"])
     if name == "announcements":
         expect(page.locator(".post")).to_have_count(2)
         expect(page.locator(".post-title").first).to_have_text("Zain’s Spicy Situation")
@@ -60,7 +64,19 @@ def check_page(page, base, name, width, folder):
     if name == "index":
         page.locator(".portfolio a").first.hover()
         check_home(page, width)
+    if name == "about":
+        assert page.locator(".about-header-image").evaluate("img=>getComputedStyle(img).transform") == "none"
+    if name == "teacher" and width <= 768:
+        books = page.locator(".teacher-image")
+        assert books.count() == 9
+        assert books.nth(1).bounding_box()["x"] > books.first.bounding_box()["x"]
+        assert books.first.bounding_box()["y"] < page.locator(".teacher-subheading").first.bounding_box()["y"]
     if name == "contact":
+        social = page.locator(".social-media a")
+        expect(social).to_have_count(2)
+        expect(social.first).to_have_attribute("href", "https://bsky.app/profile/nazalibhai.bsky.social")
+        expect(social.first).to_have_accessible_name("Naz Alibhai on Bluesky")
+        expect(social.last).to_have_attribute("href", "https://www.instagram.com/snazzynazzyart/")
         # Invalid input must stay on this page and keep the draft.
         page.fill('[name=first_name]', "Local")
         page.fill('[name=last_name]', "Check")
@@ -75,7 +91,7 @@ def check_page(page, base, name, width, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--base", default="http://127.0.0.1:8163")
+    parser.add_argument("--base", default="http://127.0.0.1:8164")
     args = parser.parse_args()
     args.output.mkdir(parents=True)
     with sync_playwright() as playwright:

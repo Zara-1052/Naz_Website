@@ -1,11 +1,11 @@
 # scripts/check_studio.py
-"""Exercise only the local studio simulation, including the browser-to-Blobs round trip."""
+"""Exercise only the local studio simulation, including the browser-to-SQLite round trip."""
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 base = "http://127.0.0.1:8164"
-api = base + "/.netlify/functions/studio"
+api = base + "/api/site"
 
 
 def publish(page):
@@ -16,7 +16,7 @@ def publish(page):
 
 
 def exercise(page, folder):
-    page.goto(base + "/admin/")
+    page.goto(base + "/admin/write.html")
     expect(page.locator("#workspace")).to_be_visible()
     page.fill("[name=title]", "Forest Fox, local test")
     page.set_input_files("[name=image]", "photos/originals/fox.jpg")
@@ -36,12 +36,12 @@ def exercise(page, folder):
     publish(page)
     page.goto(base)
     expect(page.locator(".portfolio a")).to_have_count(6)
-    page.locator(".portfolio a").first.click()
+    page.locator(".portfolio a").last.click()
     expect(page.locator("figcaption")).to_have_text("Forest Fox, local test")
     page.locator(".lightbox-img").evaluate("image=>image.decode()")
     print("Public grid, full-size image and viewer verified.", flush=True)
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(base + "/admin/")
+    page.goto(base + "/admin/write.html")
     page.locator(".entry button").first.click()
     page.fill("[name=title]", "Updated picture")
     page.check("[value=cakes]")
@@ -49,7 +49,7 @@ def exercise(page, folder):
     page.goto(base + "/cakes.html")
     expect(page.locator(".cakes a")).to_have_count(20)
     expect(page.locator(".cakes a").first).to_have_attribute("data-caption", "Updated picture")
-    page.goto(base + "/admin/")
+    page.goto(base + "/admin/write.html")
     page.check("[value=posts]")
     page.fill("[name=title]", "A note from the classroom")
     page.fill("[name=body]", "One paragraph.\n\nA second paragraph with <b>literal text</b>.")
@@ -74,11 +74,11 @@ def exercise(page, folder):
         ("invalid link", {"link": "http://example.org"}, {}, 400),
         ("fake picture", {"image": dict(name="x.png", mimeType="image/png", buffer=b"invalid"), "description": "sample"}, {}, 400),
     ]:
-        result = page.request.post(api, multipart={**data, **changes}, headers={**headers, **extra})
+        result = page.request.post(base + "/admin/publish", multipart={**data, **changes}, headers={**headers, **extra})
         assert result.status == expected, (label, result.status, result.text())
         print(label, result.status, flush=True)
     assert len(page.request.get(api).json()["items"]) == 2
-    page.goto(base + "/admin/")
+    page.goto(base + "/admin/write.html")
     page.check("[value=posts]")
     page.fill("[name=title]", "Keep this draft")
     page.fill("[name=body]", "A future post")
@@ -96,7 +96,7 @@ def exercise(page, folder):
     page.locator("#save").click()
     expect(page.locator("#progress")).to_contain_text("Draft saved")
     update = dict(data, revision=page.request.get(api).json()["revision"])
-    assert page.request.post(api, multipart=update, headers=headers).ok
+    assert page.request.post(base + "/admin/publish", multipart=update, headers=headers).ok
     page.reload()
     expect(page.locator("#progress")).to_contain_text("This draft edits")
     publish(page)

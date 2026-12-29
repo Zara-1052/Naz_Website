@@ -1,16 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>
-    // Identity invitation and recovery emails can land on the home page.
-    if (/^#(invite|recovery|confirmation)_token=/.test(location.hash)) {
-      location.replace('/admin/' + location.hash);
-    }
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Naz Alibhai — teacher, artist, cake designer, author, and illustrator. Original illustrations for children.">
-  <meta name="keywords" content="Naz Alibhai,Naz,Alibhai,Snazzy,All Things Snazzy,Snazzy Nazzy Art,Naz Cakes,Naz Art,Naz Books,Naz Author">
+  <meta name="description" content="{{introduction}}">
   <meta name="author" content="Naz Alibhai">
   <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
   <link rel="author" href="https://mastodon.social/@Zaki_1052">
@@ -30,20 +23,15 @@
           <img class="monogram" src="/photos/mark.png" alt="" width="477" height="464">
           <img class="lettering" src="/photos/name.png" alt="Naz Alibhai" width="711" height="147">
         </h2>
+        <p class="hero-tagline">{{introduction}}</p>
       </div>
       <picture class="hero-portrait">
         <source srcset="/photos/portrait.webp" type="image/webp">
         <img src="/photos/portrait.jpg" width="2706" height="2605" alt="Naz Alibhai" class="owner-photo owner-photo--hero">
       </picture>
-      <p class="hero-tagline">I write and illustrate children’s books and teach elementary school in sunny California.</p>
     </section>
     <section class="gallery-section" aria-label="Original illustrations">
       <!-- gallery:portfolio -->
-      <details class="studies">
-        <summary>My Procreate studies</summary>
-        <p>I made these pieces following tutorials by Genevieve’s Design Studio, Art with Flo, Siakula, Lisa Bardot, Joel Create and James Julier Art.</p>
-        <!-- gallery:art -->
-      </details>
     </section>
   </main>
   <!-- build:include footer.html -->

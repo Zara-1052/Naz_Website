@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit my home page · Naz Alibhai</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/gallery.css">
+  <link rel="stylesheet" href="/css/home-editor.css">
+  <script type="module" src="/js/home-editor.js"></script>
+</head>
+<body>
+  <main class="studio">
+    <a class="brand" href="/"><img src="/photos/mark.png" width="58" alt="">All Things Snazzy…</a>
+    <h1 id="heading">Edit my home page</h1>
+    <p id="help">Loading your introduction and pictures…</p>
+    <div id="tasks" hidden><a href="/admin/write.html">Add a picture or write some news</a> · <a href="/practice/">Show me how</a></div>
+    <section id="edit" hidden>
+      <label for="intro">The words under my name</label>
+      <textarea id="intro" rows="4" maxlength="420" required></textarea>
+      <h2>My illustrations</h2>
+      <p>The first picture in this list appears first on Home. Tap an arrow to move a picture.</p>
+      <ol id="order"></ol>
+      <button class="primary" id="preview">Preview my home page</button>
+      <button id="reset">Undo my changes</button>
+    </section>
+    <section id="review" hidden>
+      <h2>Preview</h2>
+      <p id="review-note">Your changes are still private.</p>
+      <div class="hero">
+        <div class="hero-bio">
+          <div class="hero-name">
+            <img class="monogram" src="/photos/mark.png" alt="" width="477" height="464">
+            <img class="lettering" src="/photos/name.png" alt="Naz Alibhai" width="711" height="147">
+          </div>
+          <p class="hero-tagline" id="text"></p>
+        </div>
+        <div class="hero-portrait">
+          <img src="/photos/portrait.webp" class="owner-photo owner-photo--hero" alt="Naz Alibhai" width="720" height="693">
+        </div>
+      </div>
+      <div id="pictures" class="gallery"></div>
+      <button id="back">Keep editing</button>
+      <button class="primary" id="confirm">Publish changes</button>
+    </section>
+    <p role="status" id="message"></p>
+  </main>
+</body>
+</html>
