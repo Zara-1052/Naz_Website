@@ -7,3 +7,4 @@ scripts/verify/
 attic/
 build-log.txt
 optimize-*.txt
+scripts/__pycache__/
