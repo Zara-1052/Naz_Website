@@ -4,6 +4,7 @@
 // A broken source tree never produces a partial dist/.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { galleryMarkup, prepareImages } from './gallery.mjs';
 import { build } from 'esbuild';
@@ -22,7 +23,9 @@ const STATIC_COPIES = [
   { from: 'fonts/HelloSixBoys.ttf', to: 'fonts/HelloSixBoys.ttf' },
   { from: 'fonts/Poppins-Regular.ttf', to: 'fonts/Poppins-Regular.ttf' },
   { from: 'src/css', to: 'css' },
-  { from: 'src/js', to: 'js' },
+  // Keep import URLs available to tabs with the previous unbundled scripts.
+  { from: 'src/js/rows.js', to: 'js/rows.js' },
+  { from: 'src/js/publications.js', to: 'js/publications.js' },
   { from: 'studio/public/index.html', to: 'admin/write.html' },
   { from: 'studio/public/editor.css', to: 'admin/editor.css' },
   { from: 'studio/home.html', to: 'admin/index.html' },
@@ -143,6 +146,21 @@ function copyFiltered(from, to) {
   });
 }
 
+// The browser and Cloudflare can both retain a file after its HTML has changed.
+// Keep the paths stable for older tabs, but give changed bytes a new cache key.
+function versionPageAssets(fileName) {
+  const file = path.join(DIST, fileName);
+  const source = fs.readFileSync(file, 'utf8');
+  const linkedAsset = /\b(href|src|data-manifest)="(\/?(?:css|js|admin|content)\/[\w.-]+\.(?:css|js|json))"/g;
+  const html = source.replace(linkedAsset, (_, attribute, url) => {
+    const asset = path.join(DIST, url);
+    if (!fs.existsSync(asset)) throw new BuildError(`${fileName}: missing asset ${url}`);
+    const version = createHash('sha256').update(fs.readFileSync(asset)).digest('hex').slice(0, 16);
+    return `${attribute}="${url}?v=${version}"`;
+  });
+  fs.writeFileSync(file, html);
+}
+
 async function main() {
   // Pass 1 — validate and assemble everything in memory.
   const partials = loadPartials();
@@ -203,11 +221,21 @@ async function main() {
     log(`manifest validated: ${relPath} (${count} items)`);
   }
 
+  // Bundle imports so a change in a shared module versions every affected page.
   await build({
-    entryPoints: ['studio/editor.mjs'],
-    bundle: true, format: 'esm', platform: 'browser',
-    outfile: path.join(DIST, 'admin/editor.js'),
+    entryPoints: {
+      'admin/editor': 'studio/editor.mjs',
+      'js/site': 'src/js/site.js',
+      'js/gallery': 'src/js/gallery.js',
+      'js/posts': 'src/js/posts.js',
+      'js/home-editor': 'src/js/home-editor.js',
+    },
+    bundle: true, format: 'esm', platform: 'browser', outdir: DIST,
   });
+  for (const { fileName } of builtPages) versionPageAssets(fileName);
+  for (const { to } of STATIC_COPIES) {
+    if (to.endsWith('.html')) versionPageAssets(to);
+  }
   await build({
     entryPoints: ['studio/server.mjs'], platform: 'node', format: 'esm',
     bundle: true, outfile: path.join(ROOT, 'dist/server.mjs'),

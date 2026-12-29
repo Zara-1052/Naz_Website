@@ -16,6 +16,8 @@ python3 scripts/check_studio.py scripts/verify/editor-check
 
 ## Change the site
 
+The build appends a content version to local CSS, scripts and manifests linked in HTML. Browser scripts bundle their imports, so changing a shared module also changes the URLs of its callers. Deploy the generated HTML and assets together. This keeps a cached stylesheet from an earlier layout from arranging all nine books in a single row.
+
 - Edit pages in `src/pages`, shared header and footer in `src/partials`, and colors in `src/css/tokens.css`.
 - The default home introduction lives in content/home.json. Keep the five original file paths in content/portfolio.json stable. The editor saves their order by path alongside the IDs of new illustrations. The old tutorial images remain in the repository and are excluded from the build. Cakes use content/cakes.json.
 - The build reads image dimensions and writes full-size links, width and height attributes and smaller WebP candidates. The gallery uses the width divided by the height to give each image its share of the row. The desktop rows have three pictures, with two pairs at the end if four are left. A phone shows the portfolio one picture at a time. The viewer loads the supplied full-resolution files.

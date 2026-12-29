@@ -45,6 +45,9 @@ def check_page(page, base, name, width, folder):
     page.mouse.move(0, 0)
     page.goto(f"{base}/{name}.html")
     assert page.evaluate("innerWidth") == width
+    local_assets = page.locator('link[rel="stylesheet"]:not([href^="https:"]), script[src]').evaluate_all(
+        "nodes => nodes.map(node => node.href || node.src)")
+    assert local_assets and all("?v=" in url for url in local_assets), local_assets
     expect(page.locator("nav a")).to_have_text(
         ["HOME", "ABOUT", "CAKES", "FAVORITE THINGS", "WHAT’S NEW", "CONTACT"])
     if name == "announcements":
@@ -66,11 +69,19 @@ def check_page(page, base, name, width, folder):
         check_home(page, width)
     if name == "about":
         assert page.locator(".about-header-image").evaluate("img=>getComputedStyle(img).transform") == "none"
-    if name == "teacher" and width <= 768:
-        books = page.locator(".teacher-image")
-        assert books.count() == 9
-        assert books.nth(1).bounding_box()["x"] > books.first.bounding_box()["x"]
-        assert books.first.bounding_box()["y"] < page.locator(".teacher-subheading").first.bounding_box()["y"]
+    if name == "teacher":
+        columns = 2 if width <= 768 else 3
+        for section, count in (("teacher", 9), ("crafts", 6)):
+            images = page.locator(f".{section}-image")
+            expect(images).to_have_count(count)
+            boxes = [image.bounding_box() for image in images.all()]
+            for i, box in enumerate(boxes):
+                assert box["height"] >= 100, (section, width, box)
+                assert box["y"] < page.locator(f".{section}-subheading").nth(i).bounding_box()["y"]
+                if i % columns:
+                    assert box["y"] == boxes[i-1]["y"] and box["x"] > boxes[i-1]["x"]
+                elif i:
+                    assert box["y"] >= boxes[i-1]["y"] + boxes[i-1]["height"]
     if name == "contact":
         social = page.locator(".social-media a")
         expect(social).to_have_count(2)
