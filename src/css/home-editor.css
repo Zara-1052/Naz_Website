@@ -6,6 +6,10 @@
 .studio h1 { margin: 1.5rem 0 .5rem; font: bold clamp(1.5rem, 5vw, 2rem)/1.3 var(--font-body); }
 .studio h2, .studio label { display: block; color: var(--link); font-size: 1.23rem; font-weight: bold; }
 #help, #tasks, #message { margin: .75rem 0 1.25rem; }
+#tasks { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+#bio { min-height: 19rem; height: clamp(20rem, 48vh, 36rem); resize: vertical; }
+#bio-review { margin-top: 1rem; }
+#bio-review .about-header-image { margin-bottom: 1rem; }
 .studio textarea { border: 1px solid #937d95; padding: .9rem; font: inherit; color: inherit; margin-top: .5rem; }
 .studio ol { margin: 1rem 0; list-style: none; }
 .studio li { display: grid; grid-template-columns: min(17vw, 94px) 1fr auto auto; align-items: center; gap: clamp(.35rem, 2vw, 1rem); padding: .65rem 0; border-top: 1px solid #ddcddd; }

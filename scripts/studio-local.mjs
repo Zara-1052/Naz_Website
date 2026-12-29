@@ -15,7 +15,7 @@ const server = http.createServer(async (req, res) => {
     if (req.headers.host !== '127.0.0.1:8164') return res.writeHead(403).end();
     const url = new URL(req.url, origin);
     if (url.origin !== origin) return res.writeHead(403).end();
-    if (!['/api/site', '/admin/publish'].includes(url.pathname)) return files(req, res);
+    if (!['/api/site', '/admin/publish', '/about', '/about.html'].includes(url.pathname)) return files(req, res);
     const request = new Request(url, {
       method: req.method, headers: req.headers,
       body: req.method === 'POST' ? req : undefined, duplex: 'half',

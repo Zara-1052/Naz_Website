@@ -7,6 +7,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { galleryMarkup, prepareImages } from './gallery.mjs';
+import { renderAbout } from '../studio/biography.mjs';
+import about from '../content/about.json' with {type: 'json'};
 import { build } from 'esbuild';
 import { imageSize } from 'image-size';
 
@@ -29,6 +31,7 @@ const STATIC_COPIES = [
   { from: 'studio/public/index.html', to: 'admin/write.html' },
   { from: 'studio/public/editor.css', to: 'admin/editor.css' },
   { from: 'studio/home.html', to: 'admin/index.html' },
+  { from: 'studio/about.html', to: 'admin/about.html' },
   { from: 'studio/home.html', to: 'practice/index.html' },
   { from: 'content/home.json', to: 'content/home.json' },
 ];
@@ -191,6 +194,10 @@ async function main() {
   const { intro } = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/home.json'), 'utf8'));
   const introduction = intro.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   for (const page of builtPages) {
+    if (page.fileName === 'about.html') {
+      page.html = renderAbout(page.html, about.bio);
+      if (!page.html.includes('class="about-paragraph"')) throw new BuildError('Missing About biography');
+    }
     page.html = page.html.replaceAll('{{introduction}}', () => introduction);
     page.html = page.html.replace(/<!-- gallery:(\w+) -->/g, (_, name) => {
       if (!galleries.has(name)) throw new BuildError('Unknown gallery: ' + name);
@@ -225,6 +232,7 @@ async function main() {
   await build({
     entryPoints: {
       'admin/editor': 'studio/editor.mjs',
+      'admin/about': 'studio/about-editor.mjs',
       'js/site': 'src/js/site.js',
       'js/gallery': 'src/js/gallery.js',
       'js/posts': 'src/js/posts.js',

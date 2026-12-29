@@ -2,11 +2,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import about from '../content/about.json' with {type: 'json'};
+import { renderAbout } from './biography.mjs';
 
 export function openLibrary(filename, publicDir) {
   const content = name => JSON.parse(readFileSync(path.join(publicDir, 'content', name + '.json'), 'utf8'));
   const originals = content('portfolio').items.map(item => item.src);
   const defaultIntro = content('home').intro;
+  const aboutTemplate = readFileSync(path.join(publicDir, 'about.html'), 'utf8');
   const initialPosts = content('posts').items.map(({image, ...item}) => ({
     ...item, section: 'posts', photo: {src: image},
   }));
@@ -26,7 +29,7 @@ export function openLibrary(filename, publicDir) {
     const row = latest.get();
     const feed = row ? JSON.parse(row.feed) : {items: [], intro: defaultIntro, order: originals};
     // Existing databases need no migration. The first save includes the originals.
-    return {originalPosts: initialPosts, ...feed, revision: String(row?.revision || '')};
+    return {bio: about.bio, originalPosts: initialPosts, ...feed, revision: String(row?.revision || '')};
   }
 
   // Revision check, image and public list commit together, including across restarts.
@@ -46,5 +49,6 @@ export function openLibrary(filename, publicDir) {
       throw error;
     }
   }
-  return {read, commit, originals, picture: key => readPicture.get(key)?.bytes};
+  const aboutPage = () => renderAbout(aboutTemplate, read().bio);
+  return {read, commit, originals, aboutPage, picture: key => readPicture.get(key)?.bytes};
 }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit my About page · Naz Alibhai</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/home-editor.css">
+  <script type="module" src="/admin/about.js"></script>
+</head>
+<body>
+  <main class="studio">
+    <a class="brand" href="/admin/"><img src="/photos/mark.png" width="58" alt="">All Things Snazzy…</a>
+    <h1>Edit my About page</h1>
+    <p><a href="/admin/">Back to my editor</a></p>
+    <p id="message" role="status">Loading your biography…</p>
+    <section id="edit" hidden>
+      <label for="bio">My biography</label>
+      <p id="hint">Leave a blank line between paragraphs. Your classroom photo, Dubai article and logos will stay on the page.</p>
+      <textarea id="bio" aria-describedby="hint" maxlength="12000" required></textarea>
+      <button class="primary" id="preview">Preview my About page</button>
+      <button id="reset">Undo my changes</button>
+    </section>
+    <section id="bio-review" hidden>
+      <p>Preview your changes below. Only you can see them until you publish.</p>
+      <div class="about-page">
+        <img src="/photos/about_pic.jpg" alt="Naz reading a picture book to her class" class="about-header-image">
+        <div class="about-text">
+          <h2 class="cake-title">A Little About Me</h2>
+          <div id="copy"></div>
+        </div>
+      </div>
+      <button class="primary" id="confirm">Publish changes</button>
+      <button id="back">Keep editing</button>
+    </section>
+  </main>
+</body>
+</html>

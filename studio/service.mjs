@@ -7,11 +7,12 @@ const json = (body, status = 200) => Response.json(body, {status, headers});
 class InputError extends Error {}
 
 function textField(form, name, max, required = false) {
-  const value = form.get(name) || '';
+  const field = form.get(name) || '';
+  const value = typeof field === 'string' ? field.replace(/\r\n?/g, '\n') : field;
   if (typeof value !== 'string' || value.length > max || (required && !value.trim())) {
     throw new InputError('Please check the ' + name + ' field.');
   }
-  return value.trim().replace(/\r\n?/g, '\n');
+  return value.trim();
 }
 
 function readEntry(form, previous) {
@@ -74,7 +75,7 @@ function updateHome(form, feed) {
   if (order.length !== expected.size || !order.every(key => expected.delete(key))) {
     throw new InputError('The pictures changed. Reload to see the current portfolio.');
   }
-  return {items: feed.items, originalPosts: feed.originalPosts, intro, order};
+  return {intro, order};
 }
 
 async function publish(request, library) {
@@ -82,8 +83,14 @@ async function publish(request, library) {
   const feed = library.read();
   const conflict = () => json({error: 'This page changed. Reload to see the latest version before publishing.'}, 409);
   if (form.get('revision') !== feed.revision) return conflict();
-  if (form.get('action') === 'home') {
-    const saved = library.commit(feed.revision, updateHome(form, feed));
+  // Store a complete snapshot so editing any one page preserves every other page.
+  const {revision, ...published} = feed;
+  const action = form.get('action');
+  if (action === 'home' || action === 'about') {
+    const changes = action === 'home'
+      ? updateHome(form, feed)
+      : {bio: textField(form, 'bio', 12000, true)};
+    const saved = library.commit(revision, {...published, ...changes});
     return saved ? json(saved) : conflict();
   }
   const id = form.get('id');
@@ -114,13 +121,19 @@ async function publish(request, library) {
   const available = new Set([...library.originals, ...items.filter(i => i.section === 'portfolio').map(i => i.id)]);
   const order = feed.order.filter(key => available.delete(key));
   order.push(...available);
-  const saved = library.commit(feed.revision, {items, order, intro: feed.intro, originalPosts}, picture);
+  const saved = library.commit(revision, {...published, items, order, originalPosts}, picture);
   return saved ? json(saved) : conflict();
 }
 
 export async function serveStudio(request, library, authorized) {
   const url = new URL(request.url);
   try {
+    if (url.pathname === '/about' || url.pathname === '/about.html') {
+      if (!['GET', 'HEAD'].includes(request.method)) return json({error: 'Method not allowed.'}, 405);
+      return new Response(request.method === 'HEAD' ? null : library.aboutPage(), {
+        headers: {...headers, 'Content-Type': 'text/html; charset=utf-8'},
+      });
+    }
     if (request.method === 'GET') {
       const feed = library.read();
       const key = url.searchParams.get('picture');

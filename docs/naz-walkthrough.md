@@ -8,7 +8,9 @@ Tap **Preview my home page** and scroll down to see the pictures. You can change
 
 **Ready to make a real change?** Tap “Open my editor” below. When the browser asks, enter **naz** as your username and use your private password. Save it on your own device if you like.
 
-To change your introduction, tap the words under “The words under my name” and type what you’d like visitors to read. Preview it, then tap **Publish changes** when you’re happy with it. You can always come back and change it again.
+**To change your introduction**, tap the words under your name on the home editor.
+
+**To change your biography**, tap “Edit my About page”. Your current words will be there. Leave a blank line between paragraphs. Tap “Preview my About page”, then **Publish changes** when you’re happy with it.
 
 **To add something new**, tap “Add a picture or write some news”. Choose Illustrations, Cakes or What’s New. Give your piece a title and choose a picture. Describe what’s happening in it for someone who can’t see it.
 

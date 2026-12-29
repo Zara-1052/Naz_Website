@@ -70,7 +70,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True)
     base = PUBLIC if args.live else LOCAL
-    pages = PAGES if args.live else PAGES + ["admin/", "admin/write.html"]
+    pages = PAGES if args.live else PAGES + ["admin/", "admin/write.html", "admin/about.html"]
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
@@ -88,6 +88,11 @@ def main():
             if route == "admin/write.html":
                 page.check("[value=posts]")
                 expect(page.locator(".entry").first).to_be_visible()
+            if route == "admin/about.html":
+                expect(page.locator("#bio")).to_be_visible()
+            if route == "about.html":
+                expect(page.locator(".about-paragraph").first).to_be_visible()
+                expect(page.locator(".about-text a[href='/dubai.html']")).to_have_count(1)
             page.evaluate("""Promise.all([...document.images].filter(i=>i.offsetWidth).map(i=>{
               i.loading='eager';return i.decode()
             }))""")

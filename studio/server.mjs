@@ -11,7 +11,7 @@ const origin = 'https://www.nazalibhai.com';
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, origin);
-    const read = req.method === 'GET' && url.pathname === '/api/site';
+    const read = ['GET', 'HEAD'].includes(req.method) && ['/api/site', '/about', '/about.html'].includes(url.pathname);
     const write = req.method === 'POST' && url.pathname === '/admin/publish' && req.headers['x-naz-editor'] === 'naz';
     if (url.origin !== origin || !(read || write)) return res.writeHead(403).end();
     const request = new Request(url, {method: req.method, headers: req.headers,

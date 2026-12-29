@@ -241,6 +241,8 @@ footer {
 }
 
 .about-paragraph {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   font: 1.2rem/1.55 var(--font-body);
   color: var(--text-body);
   margin-bottom: 1em;
