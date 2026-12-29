@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { galleryMarkup, prepareImages } from './gallery.mjs';
+import { build } from 'esbuild';
 import { imageSize } from 'image-size';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,6 +23,7 @@ const STATIC_COPIES = [
   { from: 'fonts/Poppins-Regular.ttf', to: 'fonts/Poppins-Regular.ttf' },
   { from: 'src/css', to: 'css' },
   { from: 'src/js', to: 'js' },
+  { from: 'studio/public', to: 'admin' },
 ];
 
 // Gallery manifests: copied with per-item image dimensions (w/h) injected.
@@ -120,7 +122,7 @@ function buildManifest(relPath, { withDimensions }) {
     }
     const repoRel = item.src.slice(1);
     assertRepoPathCase(repoRel);
-    const { width, height } = imageSize(path.join(ROOT, repoRel));
+    const { width, height } = imageSize(fs.readFileSync(path.join(ROOT, repoRel)));
     if (!width || !height) {
       throw new BuildError(`${relPath} item ${index}: could not read dimensions of ${item.src}`);
     }
@@ -193,6 +195,11 @@ async function main() {
     log(`manifest validated: ${relPath} (${count} items)`);
   }
 
+  await build({
+    entryPoints: ['studio/editor.mjs'],
+    bundle: true, format: 'esm', platform: 'browser',
+    outfile: path.join(DIST, 'admin/editor.js'),
+  });
   await prepareImages(DIST, [...galleries.values()].flat());
   log(`build complete → ${path.relative(ROOT, DIST)}/`);
 }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Naz’s studio</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/admin/editor.css">
+  <script type="module" src="/admin/editor.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/"><img src="/photos/mark.png" alt="" width="58"> All Things Snazzy…</a>
+    <button id="logout" hidden>Sign out</button>
+  </header>
+  <main>
+    <h1>Naz’s studio</h1>
+    <p role="status" id="status">Checking your sign-in…</p>
+    <form id="login" hidden>
+      <label id="address">Email<input type="email" autocomplete="username" name="email" required></label>
+      <label><span id="passwordLabel">Password</span><input type="password" autocomplete="current-password" name="password" required></label>
+      <button class="primary">Sign in</button>
+      <button type="button" id="recover">Reset password</button>
+    </form>
+    <section id="workspace" hidden>
+      <form id="editor">
+        <fieldset>
+          <legend>Where should this go?</legend>
+          <label><input type="radio" name="section" value="portfolio" checked> Illustrations</label>
+          <label><input type="radio" name="section" value="cakes"> Cakes</label>
+          <label><input type="radio" name="section" value="posts"> What’s New</label>
+        </fieldset>
+        <label>Title<input name="title" required maxlength="140"></label>
+        <div id="writing" hidden>
+          <label>Your news<textarea name="body" rows="7" maxlength="12000"></textarea></label>
+          <label>Link (optional)<input name="link" type="url" placeholder="https://" maxlength="1500"></label>
+          <label id="linkLabel" hidden>Words for the link<input name="linkText" maxlength="140"></label>
+        </div>
+        <label class="picker"><span id="photoLabel">Picture</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <small>Choose a JPEG, PNG or WebP. You’ll see the size of the copy before it goes up.</small>
+        <button type="button" id="remove" hidden>Remove picture</button>
+        <label id="description" hidden>What’s happening in the picture?
+          <small>Describe it for someone who can’t see it.</small>
+          <textarea name="description" rows="3" maxlength="600"></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" id="save">Save draft</button>
+          <button class="primary" id="review">Review &amp; publish</button>
+        </div>
+        <p role="status" id="progress"></p>
+        <button type="button" id="new">Start a new entry</button>
+        <button type="button" id="withdraw" hidden>Take off the site</button>
+      </form>
+      <aside>
+        <h2>Preview</h2>
+        <figure><img id="picture" alt="" hidden><figcaption></figcaption></figure>
+        <h3 id="headline"></h3>
+        <p id="copy"></p>
+        <span id="exampleLink"></span>
+        <p id="destination"></p>
+      </aside>
+      <section id="published"><h2>Published from here</h2><div id="list"></div></section>
+    </section>
+  </main>
+  <dialog>
+    <h2 id="question"></h2><p id="summary"></p>
+    <div class="actions">
+      <button id="back">Keep editing</button>
+      <button id="publish" class="primary">Publish</button>
+    </div>
+  </dialog>
+</body>
+</html>

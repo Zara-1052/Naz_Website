@@ -1,0 +1,70 @@
+/* studio/public/editor.css */
+@font-face { font-family: Poppins; src: url('/fonts/Poppins-Regular.ttf'); }
+@font-face { font-family: HelloWordsmith; src: url('/fonts/HelloWordsmith.ttf'); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  padding: 1.5rem 5% 4rem;
+  max-width: 1240px;
+  background: var(--bg-page);
+  color: var(--text-body);
+  font: 1rem/1.55 var(--font-body);
+}
+header, header a, .actions, .entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+header a { font: 1.35rem var(--font-display); color: var(--link); text-decoration: none; }
+h1, h2, h3, legend { color: var(--text-heading); }
+h1 { margin-bottom: 0; }
+h2 { font-size: 1.28rem; margin-top: 0; }
+#workspace { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; margin-top: 2rem; }
+#login { max-width: 390px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+fieldset label { display: inline-flex; align-items: center; padding: .6rem .5rem .6rem 0; gap: .3rem; }
+input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--link); }
+label, legend { display: block; font-weight: bold; }
+label, .actions { margin-top: 1rem; }
+fieldset label { margin: 0; }
+input, textarea, button { color: inherit; font: 1rem var(--font-body); }
+input:not([type="radio"]), textarea {
+  display: block;
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid #927092;
+  border-radius: 4px;
+  margin-top: .3rem;
+  background: white;
+}
+small { display: block; font-weight: normal; }
+button { cursor: pointer; min-height: 46px; border: 1px solid var(--link); padding: .55rem 1rem; background: white; color: var(--link); border-radius: 4px; }
+button:disabled { opacity: .55; cursor: wait; }
+button.primary { background: var(--link); color: white; }
+button:hover { box-shadow: 2px 2px var(--text-body); }
+:focus-visible { outline: 3px solid #624282; outline-offset: 3px; }
+aside { align-self: start; position: sticky; top: 1rem; border-top: 3px solid var(--snazzy-lilac); padding: 1rem 0; }
+aside, form, .entry { min-width: 0; overflow-wrap: anywhere; }
+figure { margin: 0; }
+figure img { width: 100%; max-height: 46vh; object-fit: contain; }
+figcaption, #destination { font-size: .88rem; }
+#copy { white-space: pre-wrap; max-height: 18rem; overflow-y: auto; }
+#exampleLink { color: var(--link); text-decoration: underline; }
+#published { grid-column: 1 / -1; }
+.entry { border-top: 1px solid var(--purple-100); padding: .7rem 0; }
+dialog { width: min(92%, 460px); padding: 1.6rem; border: 2px solid var(--text-body); color: inherit; background: var(--bg-page); overflow-wrap: anywhere; }
+dialog::backdrop { background: rgb(42 16 51 / .55); }
+@media (max-width: 740px) {
+  #workspace { display: flex; flex-direction: column; gap: 1.5rem; }
+  aside { position: static; width: 100%; }
+  .actions button { flex-grow: 1; }
+  header a { font-size: 1.12rem; }
+  header img { width: 40px; }
+}
+.picker { position: relative; display: block; cursor: pointer; color: var(--link); padding: .8rem; border: 1px dashed var(--link); text-align: center; }
+.picker input[type=file] { position: absolute; inset: 0; cursor: pointer; opacity: 0; height: 100%; margin: 0; }
+.picker:focus-within { outline: 2px solid var(--link); }
+#new { background: none; border: none; padding: 0; text-decoration: underline; font-size: .9rem; }

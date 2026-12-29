@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    // Identity invitation and recovery emails can land on the home page.
+    if (/^#(invite|recovery|confirmation)_token=/.test(location.hash)) {
+      location.replace('/admin/' + location.hash);
+    }
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Naz Alibhai — teacher, artist, cake designer, author, and illustrator. Original illustrations for children.">
@@ -12,7 +18,7 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/gallery.css">
-  <script src="js/gallery.js" defer></script>
+  <script src="js/gallery.js" type="module"></script>
   <title>Naz Alibhai - All Things Snazzy…</title>
 </head>
 <body>

@@ -4,10 +4,18 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "studio": "node scripts/studio-local.mjs",
     "optimize-images": "node scripts/optimize-images.mjs"
   },
   "devDependencies": {
-    "image-size": "^1.1.1",
-    "sharp": "^0.33.5"
+    "esbuild": "^0.28.2",
+    "idb-keyval": "^6.3.0",
+    "sharp": "^0.35.6",
+    "sirv": "^3.0.2"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/identity": "^2.0.1",
+    "image-size": "^2.4.0"
   }
 }

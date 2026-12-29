@@ -1,4 +1,35 @@
 // src/js/gallery.js — make each static gallery a separate keyboard and touch viewer.
+import { publications, pictureURL, showWarning } from './publications.js';
+import { rowLengths } from './rows.js';
+
+function addPublications(gallery, additions, isArt) {
+  const links = additions.map(entry => {
+    const tile = document.createElement('a');
+    tile.className = 'gallery-tile';
+    tile.href = pictureURL(entry.photo);
+    tile.dataset.caption = entry.title;
+    tile.style.flexGrow = 100 * entry.photo.width / entry.photo.height;
+    const image = new Image(entry.photo.width, entry.photo.height);
+    image.alt = entry.imageAlt;
+    image.loading = 'lazy';
+    image.src = tile.href;
+    tile.append(image);
+    return tile;
+  });
+  links.push(...gallery.querySelectorAll('a'));
+  gallery.replaceChildren(...links);
+  for (const [columns, className] of [[3, 'wide-break'], [isArt ? 1 : 2, 'small-break']]) {
+    let index = 0;
+    for (const count of rowLengths(links.length, columns)) {
+      index += count;
+      if (index === links.length) break;
+      const marker = document.createElement('span');
+      marker.className = className;
+      links[index].before(marker);
+    }
+  }
+}
+
 (() => {
   let items = [];
   let lightbox = null;
@@ -90,14 +121,19 @@
   }
 
   for (const gallery of document.querySelectorAll('.gallery')) {
-    const tiles = [...gallery.querySelectorAll('.gallery-tile')];
-    tiles.forEach((tile, index) => {
-      tile.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        items = tiles;
-        openLightbox(index, tile);
-      });
+    gallery.addEventListener('click', event => {
+      const tile = event.target.closest('.gallery-tile');
+      if (!tile || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      items = [...gallery.querySelectorAll('.gallery-tile')];
+      openLightbox(items.indexOf(tile), tile);
     });
   }
+
+  const gallery = document.querySelector('.portfolio, .cakes');
+  const section = gallery.classList.contains('portfolio') ? 'portfolio' : 'cakes';
+  publications().then(feed => {
+    const extras = feed.items.filter(entry => entry.section === section);
+    if (extras.length) addPublications(gallery, extras, section === 'portfolio');
+  }).catch(() => showWarning(gallery));
 })();

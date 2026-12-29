@@ -1,5 +1,7 @@
 // src/js/posts.js — renders content/posts.json on the What's New page, newest first.
 // All manifest-derived strings go through textContent — never innerHTML.
+import { publications, pictureURL, showWarning } from './publications.js';
+
 (() => {
   const mount = document.getElementById('posts');
   if (!mount) return;
@@ -69,6 +71,15 @@
     } catch {
       showStatus('Updates could not be loaded right now.');
       return;
+    }
+    mount.replaceChildren(...items.map(renderPost));
+    try {
+      const feed = await publications();
+      const news = feed.items.filter(item => item.section === 'posts')
+        .map(item => ({...item, image: item.photo ? pictureURL(item.photo) : null}));
+      items = [...news, ...items];
+    } catch {
+      showWarning(mount);
     }
     if (!items || items.length === 0) {
       showStatus('No updates yet — check back soon!');
