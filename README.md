@@ -2,6 +2,12 @@
 
 Naz Alibhai’s illustrations, cakes, favorite books and classroom activities, news and contact form. [Portfolio plan](docs/portfolio-plan.md) describes the three branches. PLAN.md and NAZ-GUIDE.md document the older upgrade experiment. Its Sveltia bundle and login were never configured. The public build deliberately omits that admin folder.
 
+## Reviewing the design
+
+Compare the [published portfolio](https://www.nazalibhai.com/) with the `naz-polish` branch. The [note for Naz](docs/for-naz.md) explains the changes. The portrait and lettering share the top row at phone widths. On a larger screen, the sprig sits outside the photo frame and the turtle responds to hover. Motion is disabled when the visitor prefers reduced motion.
+
+In Netlify, `main` is production and `naz-polish` is the one additional branch selected for deployment. Check the actual deploy before sharing a link. The Git repository moved from Zaki-1052 to Zara-1052 and Netlify still lists the earlier path.
+
 ## Run locally
 
 Use Node 24 and npm. Run `npm ci`, then `npm run build`. Serve only the generated site with `python3 -m http.server 8163 --bind 127.0.0.1 --directory dist/public`. Netlify builds from Git and publishes the same directory. The redirects in netlify.toml send old Art links to Home.
