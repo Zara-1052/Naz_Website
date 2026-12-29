@@ -11,7 +11,7 @@ const status = find('#status');
 const progress = find('#progress');
 const picture = find('#picture');
 const dialog = find('dialog');
-const destinations = {portfolio: 'Home', cakes: 'Cakes', posts: 'What’s New'};
+const destinations = {portfolio: 'Home · Illustrations', cakes: 'Cakes', posts: 'What’s New'};
 let draftKey;
 let draftID;
 let dirty = false;
@@ -61,17 +61,26 @@ async function prepare(file) {
   const bitmap = await createImageBitmap(file);
   try {
     const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const longest = Math.max(bitmap.width, bitmap.height);
     const encode = type => new Promise(resolve => canvas.toBlob(resolve, type, .95));
-    let blob = await encode('image/webp');
-    if (blob?.type === 'image/png' && blob.size > 4_000_000 && file.type === 'image/jpeg') {
-      blob = await encode('image/jpeg');
+    // Safari may supply a PNG when asked for WebP. Keep transparent pixels
+    // and always resample from the original, never from a prior reduction.
+    let edge = Math.min(4096, longest);
+    while (edge > 0) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * edge / longest));
+      canvas.height = Math.max(1, Math.round(bitmap.height * edge / longest));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let blob = await encode('image/webp');
+      if (blob?.type === 'image/png' && blob.size > 4_000_000 && file.type === 'image/jpeg') {
+        blob = await encode('image/jpeg');
+      }
+      if (!blob) throw new Error('Could not prepare this picture. Try a smaller export.');
+      if (blob.size <= 4_000_000) return {blob, reduced: edge < longest};
+      if (edge <= 1200) break;
+      const ratio = Math.min(.9, Math.sqrt(3_800_000 / blob.size));
+      edge = Math.max(1200, Math.floor(edge * ratio));
     }
-    if (!blob || blob.size > 4_000_000) throw new Error('Please choose a smaller picture. The web copy must be under 4 MB.');
-    return blob;
+    throw new Error('Please choose a smaller picture. The web copy must be under 4 MB.');
   } finally {
     bitmap.close();
   }
@@ -91,12 +100,12 @@ fields.image.addEventListener('change', async () => {
   setBusy(true);
   progress.textContent = 'Preparing your picture…';
   try {
-    const blob = await prepare(file);
+    const {blob, reduced} = await prepare(file);
     displayPicture(blob);
     await picture.decode();
     find('figcaption').textContent += ' · ' + picture.naturalWidth + ' × ' + picture.naturalHeight;
     dirty = true;
-    progress.textContent = 'Unsaved changes';
+    progress.textContent = reduced ? 'This web copy is smaller. Check the preview before you publish. Your original is unchanged.' : 'Unsaved changes';
   } catch (error) {
     progress.textContent = error.name === 'Error' ? error.message : 'Could not open that picture. Try exporting it as a JPEG.';
   } finally {
@@ -207,6 +216,7 @@ find('#save').onclick = async () => {
     const existing = await get(draftKey);
     if (existing && existing.draftID !== draftID && !confirm('Replace the saved draft “' + existing.title + '”?')) return;
     await set(draftKey, draft());
+    find('#reopen').hidden = false;
     dirty = false;
     progress.textContent = 'Draft saved in this browser on this device.';
   } catch {
@@ -258,7 +268,10 @@ find('#publish').onclick = async () => {
     progress.append(link);
     try {
       const saved = await get(draftKey);
-      if (saved?.draftID === publishedDraft) await del(draftKey);
+      if (saved?.draftID === publishedDraft) {
+        await del(draftKey);
+        find('#reopen').hidden = true;
+      }
     } catch {
       progress.append(' Could not check saved drafts on this device.');
     }
@@ -289,20 +302,35 @@ async function openStudio() {
   loginForm.hidden = true;
   find('#logout').hidden = false;
   status.textContent = 'Choose a page and add a picture or a note. You have one draft space on this device.';
-  const saved = await get(draftKey).catch(() => null);
+  await openDraft();
+  showEntries();
+  find('#workspace').hidden = false;
+}
+
+find('#reopen').onclick = () => {
+  if (canLeaveEntry()) openDraft();
+};
+
+async function openDraft() {
+  let saved;
+  try {
+    saved = await get(draftKey);
+  } catch {
+    progress.textContent = 'Could not read drafts on this device.';
+    return;
+  }
+  find('#reopen').hidden = !saved;
   restore(saved || {});
   if (saved) progress.textContent = 'Your saved draft is open.';
   if (saved?.id && saved.revision !== feed.revision) {
     const latest = feed.items.find(item => item.id === saved.id);
-    current = latest || null;
+    current = latest ? {...latest, photo: saved.photo === null ? null : latest.photo} : null;
     progress.textContent = latest
       ? 'This draft edits “' + latest.title + '”. Check the current entry before replacing it.'
       : 'This entry was taken down. Publishing this draft creates a new entry.';
     if (!saved.upload) displayPicture(null);
     updatePreview();
   }
-  showEntries();
-  find('#workspace').hidden = false;
 }
 
 async function start() {
