@@ -14,7 +14,16 @@
 .studio ol { margin: 1rem 0; list-style: none; }
 .studio li { display: grid; grid-template-columns: min(17vw, 94px) 1fr auto auto; align-items: center; gap: clamp(.35rem, 2vw, 1rem); padding: .65rem 0; border-top: 1px solid #ddcddd; }
 .studio li img { width: 100%; height: 4.5rem; object-fit: contain; }
-.studio li span { overflow-wrap: anywhere; }
+.title-fields { min-width: 0; }
+.title-fields input { margin-bottom: 0; }
+.studio li label { font-size: 1rem; }
+.title-fields input[type="text"] { width: 100%; display: block; padding: .45rem .65rem; border: 1px solid #937d95; border-radius: 4px; font: inherit; font-weight: normal; color: inherit; }
+.studio .visibility { display: flex; align-items: center; gap: .55rem; font-weight: normal; min-height: 44px; cursor: pointer; }
+.visibility input { width: 1.25rem; height: 1.25rem; accent-color: var(--link); }
+.studio details { grid-column: 2 / -1; min-width: 0; }
+.studio summary { cursor: pointer; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.studio details textarea { width: 100%; font-weight: normal; }
+#hide-titles { margin-top: .5rem; }
 .studio button { color: var(--link); border: 1px solid var(--link); background: white; border-radius: 4px; min-height: 46px; min-width: 44px; font: inherit; padding: .55rem 1rem; cursor: pointer; }
 .studio button:disabled { opacity: .35; cursor: default; }
 .studio li button { font: 1.5rem system-ui; padding: .2rem; }
@@ -23,12 +32,14 @@
 .studio .hero-portrait { min-width: 140px; }
 #message:not(:empty) { position: sticky; bottom: 0; padding: .8rem; background: #f4eafa; }
 #pictures { margin-bottom: 1rem; }
-#pictures img { width: 0; min-width: 0; height: auto; align-self: flex-start; }
 #message { font-weight: bold; }
 @media (max-width: 540px) {
   .brand { font-size: clamp(1.1rem, 5.75vw, 1.55rem); }
   .studio { margin-top: 1rem; }
   .studio section > button { width: 100%; }
-  .studio li { font-size: .88rem; }
+  .studio li { grid-template-columns: 1fr auto auto; gap: .45rem .75rem; }
+  .studio li img { width: 100%; height: 6rem; object-position: left; }
+  .title-fields, .studio details { grid-column: 1 / -1; }
+  .title-fields { grid-row: 2; }
   .studio textarea { height: 10rem; }
 }

@@ -26,7 +26,8 @@
           <label><input type="radio" name="section" value="cakes"> Cakes</label>
           <label><input type="radio" name="section" value="posts"> What’s New</label>
         </fieldset>
-        <label>Title<input name="title" required maxlength="140"></label>
+        <label><span id="titleLabel">Title (optional)</span><input name="title" maxlength="140"></label>
+        <label id="visibility"><input type="checkbox" name="showTitle" value="yes"> Show title when someone opens this illustration</label>
         <div id="writing" hidden>
           <label>Your news<textarea name="body" rows="7" maxlength="12000"></textarea></label>
           <label>Link (optional)<input name="link" type="url" placeholder="https://" maxlength="1500"></label>

@@ -21,9 +21,12 @@ function readEntry(form, previous) {
   const entry = {
     id: previous?.id || crypto.randomUUID(),
     section,
-    title: textField(form, 'title', 140, true),
+    title: textField(form, 'title', 140, section !== 'portfolio'),
     date: previous?.date || new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Los_Angeles'}).format(new Date()),
   };
+  if (section === 'portfolio') {
+    entry.showTitle = Boolean(entry.title) && form.get('showTitle') === 'yes';
+  }
   if (section === 'posts') {
     entry.body = textField(form, 'body', 12000, true);
     entry.link = textField(form, 'link', 1500);
@@ -75,7 +78,20 @@ function updateHome(form, feed) {
   if (order.length !== expected.size || !order.every(key => expected.delete(key))) {
     throw new InputError('The pictures changed. Reload to see the current portfolio.');
   }
-  return {intro, order};
+  // Older tabs only submit the introduction and order. Preserve the saved titles.
+  if (!form.has('editIllustrations')) return {intro, order};
+
+  function editIllustration(item) {
+    const title = textField(form, 'title-' + item.id, 140);
+    const imageAlt = textField(form, 'description-' + item.id, 600, true);
+    const showTitle = Boolean(title) && form.get('showTitle-' + item.id) === 'yes';
+    return {...item, title, showTitle, imageAlt};
+  }
+  return {
+    intro, order,
+    originalArt: feed.originalArt.map(editIllustration),
+    items: feed.items.map(item => item.section === 'portfolio' ? editIllustration(item) : item),
+  };
 }
 
 async function publish(request, library) {

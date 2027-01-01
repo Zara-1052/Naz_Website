@@ -19,8 +19,18 @@ let upload;
 let previewURL;
 let pending = false;
 
+function entryName(entry) {
+  return entry.title.trim() || entry.imageAlt || 'Untitled illustration';
+}
+
 function updatePreview() {
   const section = fields.section.value;
+  const illustration = section === 'portfolio';
+  fields.title.required = !illustration;
+  find('#titleLabel').textContent = illustration ? 'Title (optional)' : 'Title';
+  find('#visibility').hidden = !illustration;
+  fields.showTitle.disabled = !illustration || !fields.title.value.trim();
+  if (fields.showTitle.disabled) fields.showTitle.checked = false;
   const news = section === 'posts';
   const hasPicture = !!(upload || current?.photo);
   find('#writing').hidden = !news;
@@ -39,7 +49,7 @@ function updatePreview() {
   }
   picture.hidden = !hasPicture;
   picture.alt = fields.description.value;
-  find('#headline').textContent = fields.title.value;
+  find('#headline').textContent = illustration && !fields.showTitle.checked ? '' : fields.title.value.trim();
   find('#copy').textContent = news ? fields.body.value : '';
   find('#exampleLink').textContent = fields.linkText.required ? fields.linkText.value : '';
   find('#destination').textContent = (current ? 'Editing on ' : 'New on ') + destinations[section];
@@ -125,6 +135,7 @@ function restore(entry = {}) {
     if (entry[name]) fields[name].value = entry[name];
   }
   fields.description.value = entry.imageAlt || '';
+  fields.showTitle.checked = Boolean(entry.showTitle);
   displayPicture(entry.upload);
   progress.textContent = '';
 }
@@ -133,6 +144,7 @@ function draft() {
   return {
     draftID, id: current?.id, photo: current?.photo, upload,
     section: fields.section.value, title: fields.title.value, body: fields.body.value,
+    showTitle: fields.showTitle.checked,
     link: fields.link.value, linkText: fields.linkText.value,
     imageAlt: fields.description.value, revision: feed.revision,
   };
@@ -148,7 +160,7 @@ function showEntries() {
   for (const entry of publishedEntries()) {
     const row = document.createElement('div');
     row.className = 'entry';
-    row.textContent = destinations[entry.section] + ' · ' + entry.title;
+    row.textContent = destinations[entry.section] + ' · ' + entryName(entry);
     const edit = document.createElement('button');
     edit.textContent = 'Edit';
     edit.onclick = async () => {
@@ -180,7 +192,7 @@ find('#remove').onclick = () => {
 };
 
 find('#withdraw').onclick = async () => {
-  if (!confirm('Take “' + current.title + '” off the public site? Save a draft first if you want to keep the text.')) return;
+  if (!confirm('Take “' + entryName(current) + '” off the public site? Save a draft first if you want to keep the text.')) return;
   setBusy(true);
   try {
     const data = new FormData();
@@ -219,7 +231,7 @@ form.addEventListener('input', () => {
 find('#save').onclick = async () => {
   try {
     const existing = await get(draftKey);
-    if (existing && existing.draftID !== draftID && !confirm('Replace the saved draft “' + existing.title + '”?')) return;
+    if (existing && existing.draftID !== draftID && !confirm('Replace the saved draft “' + entryName(existing) + '”?')) return;
     await set(draftKey, draft());
     find('#reopen').hidden = false;
     dirty = false;
@@ -238,7 +250,9 @@ form.onsubmit = event => {
     return;
   }
   find('#question').textContent = 'Publish to ' + destinations[fields.section.value] + '?';
-  find('#summary').textContent = 'Visitors will see “' + fields.title.value + '” as soon as you publish.';
+  find('#summary').textContent = fields.section.value === 'portfolio' && !fields.showTitle.checked
+    ? 'Visitors will see the illustration without a title.'
+    : 'Visitors will see “' + fields.title.value.trim() + '” as soon as you publish.';
   dialog.showModal();
 };
 
@@ -269,7 +283,7 @@ find('#publish').onclick = async () => {
     const link = document.createElement('a');
     link.href = {portfolio: '/', cakes: '/cakes.html', posts: '/announcements.html'}[section];
     link.textContent = 'See it on ' + destinations[section];
-    progress.textContent = 'Published “' + title + '”. ';
+    progress.textContent = title.trim() ? 'Published “' + title.trim() + '”. ' : 'Published your illustration. ';
     progress.append(link);
     try {
       const saved = await get(draftKey);
@@ -316,7 +330,7 @@ async function openDraft() {
     const latest = publishedEntries().find(item => item.id === saved.id);
     current = latest ? {...latest, photo: saved.photo === null ? null : latest.photo} : null;
     progress.textContent = latest
-      ? 'This draft edits “' + latest.title + '”. Check the current entry before replacing it.'
+      ? 'This draft edits “' + entryName(latest) + '”. Check the current entry before replacing it.'
       : 'This entry was taken down. Publishing this draft creates a new entry.';
     if (!saved.upload) displayPicture(null);
     updatePreview();

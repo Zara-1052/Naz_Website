@@ -25,7 +25,27 @@
       <label for="intro">The words under my name</label>
       <textarea id="intro" rows="4" maxlength="420" required></textarea>
       <h2>My illustrations</h2>
-      <p>The first picture in this list appears first on Home. Tap an arrow to move a picture.</p>
+      <p>Use the arrows to rearrange pictures. Titles stay hidden unless you check “Show title” for a picture. Visitors see it when they open the picture.</p>
+      <button id="hide-titles" type="button">Hide all titles</button>
+      <template id="illustration">
+        <li>
+          <img alt="">
+          <div class="title-fields">
+            <label><span></span> Title (optional)
+              <input type="text" maxlength="140">
+            </label>
+            <label class="visibility"><input type="checkbox"> Show title</label>
+          </div>
+          <button type="button">↑</button>
+          <button type="button">↓</button>
+          <details>
+            <summary>Image description</summary>
+            <label>Describe the picture for someone who can’t see it.
+              <textarea rows="3" maxlength="600" required></textarea>
+            </label>
+          </details>
+        </li>
+      </template>
       <ol id="order"></ol>
       <button class="primary" id="preview">Preview my home page</button>
       <button id="reset">Undo my changes</button>
@@ -33,6 +53,7 @@
     <section id="review" hidden>
       <h2>Preview</h2>
       <p id="review-note">Your changes are still private.</p>
+      <p>Tap a picture to check how it opens for visitors.</p>
       <div class="hero">
         <div class="hero-bio">
           <div class="hero-name">

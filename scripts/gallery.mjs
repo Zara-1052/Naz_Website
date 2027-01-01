@@ -30,7 +30,7 @@ export function galleryMarkup(name, items) {
     candidates.push(src + ' ' + w + 'w');
     const loading = originals && i < 2 ? 'eager' : 'lazy';
     const split = breaks.length ? '<span class="' + breaks.join(' ') + '"></span>' : '';
-    return `${split}<a class="gallery-tile" href="${src}" style="flex-grow:${100 * w / h}" data-caption="${escapeText(caption || '')}">
+    return `${split}<a class="gallery-tile" href="${src}" style="flex-grow:${100 * w / h}" data-caption="${originals ? '' : escapeText(caption || '')}">
       <img src="${src}" srcset="${candidates.join(', ')}" sizes="${sizes}" loading="${loading}" width="${w}" height="${h}" alt="${escapeText(alt)}">
     </a>`;
   });

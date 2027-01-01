@@ -7,7 +7,11 @@ import { renderAbout } from './biography.mjs';
 
 export function openLibrary(filename, publicDir) {
   const content = name => JSON.parse(readFileSync(path.join(publicDir, 'content', name + '.json'), 'utf8'));
-  const originals = content('portfolio').items.map(item => item.src);
+  const originalArt = content('portfolio').items.map(({src, alt, caption, w, h}) => ({
+    id: src, title: caption || '', showTitle: false, imageAlt: alt,
+    photo: {src, width: w, height: h},
+  }));
+  const originals = originalArt.map(item => item.id);
   const defaultIntro = content('home').intro;
   const aboutTemplate = readFileSync(path.join(publicDir, 'about.html'), 'utf8');
   const initialPosts = content('posts').items.map(({image, ...item}) => ({
@@ -29,7 +33,7 @@ export function openLibrary(filename, publicDir) {
     const row = latest.get();
     const feed = row ? JSON.parse(row.feed) : {items: [], intro: defaultIntro, order: originals};
     // Existing databases need no migration. The first save includes the originals.
-    return {bio: about.bio, originalPosts: initialPosts, ...feed, revision: String(row?.revision || '')};
+    return {bio: about.bio, originalPosts: initialPosts, originalArt, ...feed, revision: String(row?.revision || '')};
   }
 
   // Revision check, image and public list commit together, including across restarts.
